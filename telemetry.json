@@ -15,8 +15,8 @@
     331432
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-11-29T08:10:53.312Z",
-  "heartbeat_unix": 1795939853312,
+  "last_run_timestamp": "2026-11-29T09:04:16.549Z",
+  "heartbeat_unix": 1795943056549,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 213,
@@ -29,36 +29,36 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 72,
-      "last_run_at": "2026-11-29T08:10:53.311Z"
+      "zero_hit_runs": 73,
+      "last_run_at": "2026-11-29T09:04:16.548Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 2,
       "qualified_leads": 1,
-      "zero_hit_runs": 78,
-      "last_run_at": "2026-11-29T08:10:53.311Z"
+      "zero_hit_runs": 79,
+      "last_run_at": "2026-11-29T09:04:16.548Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 3,
       "qualified_leads": 1,
-      "zero_hit_runs": 63,
-      "last_run_at": "2026-11-29T08:10:53.311Z"
+      "zero_hit_runs": 64,
+      "last_run_at": "2026-11-29T09:04:16.548Z"
     },
     "\"n8n\" error handling webhooks fail-safe": {
       "query": "\"n8n\" error handling webhooks fail-safe",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 26,
-      "last_run_at": "2026-11-29T08:10:53.311Z"
+      "zero_hit_runs": 27,
+      "last_run_at": "2026-11-29T09:04:16.548Z"
     },
     "AI agent workflow automation small business CRM": {
       "query": "AI agent workflow automation small business CRM",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 26,
-      "last_run_at": "2026-11-29T08:10:53.311Z"
+      "zero_hit_runs": 27,
+      "last_run_at": "2026-11-29T09:04:16.548Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-11-28T09:42:43.723Z",
