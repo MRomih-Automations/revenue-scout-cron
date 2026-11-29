@@ -6,7 +6,9 @@
     "make_120066",
     "make_120682",
     "make_120196",
-    "n8n_331432"
+    "n8n_331432",
+    "hn_50688080",
+    "hn_50687997"
   ],
   "seen_n8n_topics": [
     329187,
@@ -15,36 +17,36 @@
     331432
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-11-29T13:34:53.438Z",
-  "heartbeat_unix": 1795959293438,
+  "last_run_timestamp": "2026-11-29T14:40:39.410Z",
+  "heartbeat_unix": 1795963239410,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
-  "issues_scanned": 197,
-  "qualified_bounties_found": 0,
-  "last_bounty_title": "Make Community #120682: Integration from WPForms to Caps...",
-  "hn_scanned_hits": 46,
+  "issues_scanned": 198,
+  "qualified_bounties_found": 1,
+  "last_bounty_title": "HN Lead: samdhitosaja (n8n)",
+  "hn_scanned_hits": 47,
   "reddit_scanned_posts": 0,
   "query_stats": {
     "\"n8n\" OR \"Make\" automation agency partner": {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 3,
-      "qualified_leads": 2,
-      "zero_hit_runs": 79,
-      "last_run_at": "2026-11-29T13:34:53.438Z"
+      "qualified_leads": 3,
+      "zero_hit_runs": 80,
+      "last_run_at": "2026-11-29T14:40:39.410Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 2,
-      "qualified_leads": 1,
-      "zero_hit_runs": 85,
-      "last_run_at": "2026-11-29T13:34:53.438Z"
+      "qualified_leads": 2,
+      "zero_hit_runs": 86,
+      "last_run_at": "2026-11-29T14:40:39.410Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 3,
-      "qualified_leads": 1,
-      "zero_hit_runs": 70,
-      "last_run_at": "2026-11-29T13:34:53.438Z"
+      "qualified_leads": 2,
+      "zero_hit_runs": 71,
+      "last_run_at": "2026-11-29T14:40:39.410Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-11-29T09:44:48.227Z",
