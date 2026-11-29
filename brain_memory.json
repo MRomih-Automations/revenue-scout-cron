@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1.0",
-  "last_updated": "2026-11-29T09:44:48.226Z",
+  "last_updated": "2026-11-29T10:44:53.034Z",
   "agency": {
     "name": "MRomih Automations",
     "founder": "Mohamed Romih",
@@ -45,6 +45,14 @@
       "title": "Why Your n8n AI Agent Workflow Says 'Green' But Does Nothing (And How to Fix It)",
       "post_copy": "One of the most frustrating bottlenecks in production automation is an n8n workflow that returns a 'green' success status yet passes zero actionable data downstream to your CRM or database. When integrating AI agents with rigid systems like Airtable, quiet node drop-offs or unhandled tool-inference timeouts will silently torch your lead conversion.\n\nThe secret is building explicit validation checkpoints and dead-letter queues into every multi-step tool execution loop before marking a job complete.\n\nI put together a production-ready template showing how to build bulletproof lead routing and triage handling in n8n:\nhttps://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\n\nMohamed Romih | MRomih Automations",
       "status": "SKIPPED"
+    },
+    {
+      "id": "li_proof_post_20261129",
+      "created_at": "2026-11-29T10:43:00Z",
+      "source": "scheduled_nov29_sweep",
+      "title": "Silent failure post — HMAC/idempotency",
+      "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7532755895198453760/",
+      "status": "PUBLISHED"
     }
   ],
   "system_health_baselines": {
@@ -142,19 +150,20 @@
     "fiverr_briefs_and_gigs_sweep": {
       "name": "Fiverr Briefs & Gigs Sweep",
       "interval_days": 2,
-      "last_checked": "2026-11-27T10:53:00.000Z",
-      "description": "Every 48h check for matched buyer briefs, inbox leads, and gig conversion metrics in logged-in Chrome without altering indexed gig titles/tags."
+      "last_checked": "2026-11-29T10:33:00Z",
+      "description": "Every 48h check for matched buyer briefs, inbox leads, and gig conversion metrics in logged-in Chrome without altering indexed gig titles/tags.",
+      "last_check_note": "2026-11-29: Bot-check challenge (PXCR10002539) blocked /inbox. Login mromih7 confirmed. Human verification required."
     },
     "contra_free_sweep": {
       "name": "Contra Free-Tier Jobs Sweep",
       "interval_days": 2,
-      "last_checked": "2026-11-27T10:53:00.000Z",
+      "last_checked": "2026-11-29T10:38:00Z",
       "description": "Every 48h scan new free-tier automation, n8n, and AI briefs on Contra and apply with public repo and case studies."
     },
     "linkedin_outreach": {
       "name": "LinkedIn Content & Founder Outreach",
       "interval_days": 2,
-      "last_checked": "2026-11-27T10:53:00.000Z",
+      "last_checked": "2026-11-29T10:43:00Z",
       "description": "Every 48h publish staged demo post or send targeted founder connections in automation/AI spaces."
     },
     "github_lead_magnet_expansion": {
@@ -185,12 +194,12 @@
       "dm_url": "https://community.n8n.io/t/ai-automation-engineer-n8n-ai-agents-follow-up/331544",
       "dm_sent_at": "2026-11-28T10:43:00Z",
       "last_touched_at": "2026-11-28T10:43:00Z",
-      "last_checked_at": "2026-11-28T10:47:00Z",
+      "last_checked_at": "2026-11-29T10:43:00Z",
       "follow_up_due_at": "2026-12-01T10:43:00Z",
       "follow_up_staged": true,
       "follow_up_copy": "Hi Francois,\n\nThanks for connecting! Your focus on production n8n workflows and AI agents for small-business ops (scheduling, telephony, CRM, and accounting APIs) aligns directly with our core engineering stack.\n\nWe architect autonomous n8n pipelines with enterprise reliability patterns—including webhook verification, sub-workflow error routing, and live CRM synchronization. You can inspect an open-source example of our architecture here:\nhttps://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\n\nOur live workflow case studies are available at:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nRate & Availability:\n- Target Rate: $45/hr (within your $20–$55/hr budget)\n- Availability: 20–30 hrs/week; available for the weekly sync and ready to kick off with the small paid trial task immediately.\n\nGlad to hop on a quick 20-minute intro call this week—let me know what time works best.\n\nBest regards,\nMohamed Romih | MRomih Automations",
       "heat_score": 82,
-      "notes": "2026-11-28 update: LinkedIn invitation still Pending (not withdrawn). After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331544 (HTTP 200) to Francois1 with Contra 1080p demo + GitHub repo; verified in /messages/sent. Next follow-up due 2026-12-01."
+      "notes": "2026-11-28 update: LinkedIn invitation still Pending (not withdrawn). After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331544 (HTTP 200) to Francois1 with Contra 1080p demo + GitHub repo; verified in /messages/sent. Next follow-up due 2026-12-01. 2026-11-29: LinkedIn invite still Pending (4d). Inbox: 0 new messages. Next follow-up 2026-12-01."
     },
     {
       "id": "kkrova_airtable_gumroad_329131",
@@ -228,12 +237,12 @@
       "budget": "not_stated",
       "status": "PROPOSAL_AWAITING_MOD_APPROVAL",
       "submitted_at": "2026-11-27T14:45:47Z",
-      "last_checked_at": "2026-11-28T10:03:00Z",
-      "follow_up_due_at": "2026-11-29T14:45:47Z",
+      "last_checked_at": "2026-11-29T10:31:00Z",
+      "follow_up_due_at": "2026-12-01T14:00:00Z",
       "follow_up_staged": true,
       "heat_score": 61,
       "proposal_copy": "Hi Karen,\n\nI can help you build and structure these Make.com scenarios connecting WPForms Pro to Capsule CRM cleanly—handling contact lookup, update-or-create logic, tagging, linking related contacts, and your post-event field cleanup scenario.\n\nA few things I will build in from the start:\n\n- Dedup/update-or-create on email: Search Capsule first, update if found, create if not—with contact linking handled in the same flow.\n- Transpond-safe tagging: Append new tags without wiping existing ones, so your Transpond automations (project setup) fire reliably without needing a separate Capsule create project step.\n- Post-event cleanup scenario: A clean scheduled run to clear down event fields once each event wraps up.\n- Modular structure: Built so duplicating everything for next year's events—or your early 2027 membership/conference Capsule instance—takes minutes instead of a rebuild.\n\nGiven your volume (~200 registrations per event with an initial flurry), I'll also wire in an error alert so you're notified immediately if any submission fails before reaching Capsule.\n\nIf you'd like a low-risk way to kick off, I offer a fixed $150 48-hour Diagnostic Audit & Setup Kickoff (100% credited toward the full build, typically $400-$650 fixed depending on final cleanup and Transpond logic):\nhttps://contra.com/s/P3OLWZcP-48-hour-n8n-make-workflow-emergency-fix-and-diagnostic-audit\n\nYou can also view my automation profile and live workflow demo here:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nHappy to review your WPForms field mapping and Capsule CRM tagging rules whenever you're ready—feel free to reply here or message me directly.\n\nBest regards,\nMohamed Romih | MRomih Automations",
-      "notes": "Thread has ~10 competitors; pinchstudio quoted $400/3 days; Guzen quoted $45-60/hr. Karen actively replied 11 mins before our inspection. No budget stated. Future scope: separate Capsule instance for membership/conferences in early 2027. 2026-11-28 read-only check: Thread open (31/31 approved posts, closes in 9d, no KarenE reply since #11); zero messages sent today. IMPORTANT: mohamed_romih's reply sits in AWAITING APPROVAL (19h) at /120682/32 alongside automated system DM 'Account temporarily on hold' (/t/account-temporarily-on-hold/120699/1) pending Make staff review."
+      "notes": "Thread has ~10 competitors; pinchstudio quoted $400/3 days; Guzen quoted $45-60/hr. Karen actively replied 11 mins before our inspection. No budget stated. Future scope: separate Capsule instance for membership/conferences in early 2027. 2026-11-28 read-only check: Thread open (31/31 approved posts, closes in 9d, no KarenE reply since #11); zero messages sent today. IMPORTANT: mohamed_romih's reply sits in AWAITING APPROVAL (19h) at /120682/32 alongside automated system DM 'Account temporarily on hold' (/t/account-temporarily-on-hold/120699/1) pending Make staff review. 2026-11-29 read-only check: Thread now 36 total posts (up 5). Mohamed_Romih reply still hidden/AWAITING MOD APPROVAL. Competitors Franck_R, hualei1205 also hidden. KarenE not replied since #11. Zero messages sent. Next check: 2026-12-01T14:00:00Z."
     }
   ],
   "published_templates": [
@@ -464,7 +473,8 @@
     "Maintaining strict adherence to pre-scheduled follow-up windows prevents premature outreach while preserving high-intent client relationships.",
     "Consistently leading with an engineering-first diagnostic audit hook directly addresses buyer anxiety caused by previous freelancer failures, boosting proposal reply rates.",
     "Maintaining disciplined 48-hour follow-up cadences on pending LinkedIn connection requests and proposal forms drastically improves reply rates for technical automation architecture leads.",
-    "Phone-to-brain feedback loops combined with episodic memory consolidation keep outreach compounding over time."
+    "Phone-to-brain feedback loops combined with episodic memory consolidation keep outreach compounding over time.",
+    "Contra free tier hard-caps job visibility to 3 posts (all unrelated on 2026-11-29); search/filter controls require Contra Pro. Future contra_free_sweep should skip unless Pro is active or direct job URL is sourced externally."
   ],
   "requested_upgrades": [],
   "last_consolidation_at": "2026-11-26T16:35:00.000Z",
