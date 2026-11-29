@@ -17,36 +17,36 @@
     331432
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-11-29T22:39:19.371Z",
-  "heartbeat_unix": 1795991959371,
+  "last_run_timestamp": "2026-11-29T23:37:48.320Z",
+  "heartbeat_unix": 1795995468320,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
-  "issues_scanned": 198,
+  "issues_scanned": 196,
   "qualified_bounties_found": 0,
   "last_bounty_title": "HN Lead: samdhitosaja (n8n)",
-  "hn_scanned_hits": 47,
+  "hn_scanned_hits": 46,
   "reddit_scanned_posts": 0,
   "query_stats": {
     "\"n8n\" OR \"Make\" automation agency partner": {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 3,
       "qualified_leads": 3,
-      "zero_hit_runs": 89,
-      "last_run_at": "2026-11-29T22:39:19.371Z"
+      "zero_hit_runs": 90,
+      "last_run_at": "2026-11-29T23:37:48.320Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 2,
       "qualified_leads": 2,
-      "zero_hit_runs": 95,
-      "last_run_at": "2026-11-29T22:39:19.371Z"
+      "zero_hit_runs": 96,
+      "last_run_at": "2026-11-29T23:37:48.320Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 80,
-      "last_run_at": "2026-11-29T22:39:19.371Z"
+      "zero_hit_runs": 81,
+      "last_run_at": "2026-11-29T23:37:48.320Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-11-29T09:44:48.227Z",
