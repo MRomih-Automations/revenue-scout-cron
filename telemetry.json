@@ -61,34 +61,34 @@
       "last_run_at": "2026-11-29T09:19:45.334Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-11-28T09:42:43.723Z",
-  "human_escalation_active": true,
-  "last_push_title": "Steek Lab (François Hurstel) LinkedIn follow-up is due (48h cadence). Human founder Mohamed Romih mu",
+  "last_ceo_brain_timestamp": "2026-11-29T09:44:48.227Z",
+  "human_escalation_active": false,
+  "last_push_title": "Autonomous Standby",
   "n8n_topics_scanned": 8,
   "opire_rewards_scanned": 3,
   "hn_signals_scanned": 8,
   "templates_in_lead_magnet": 4,
   "active_governance_schedules": 6,
-  "active_dynamic_queries": 5,
+  "active_dynamic_queries": 3,
   "distilled_company_rules_count": 0,
   "active_experiment_status": "RUNNING",
   "open_deal_momentum": [
     {
+      "id": "steek_lab_francois1",
+      "company": "Steek Lab",
+      "heat_score": 82,
+      "urgency": "CRITICAL"
+    },
+    {
       "id": "kkrova_airtable_gumroad_329131",
       "company": "Gumroad Store (kkrova)",
-      "heat_score": 72,
-      "urgency": "HOT"
+      "heat_score": 78,
+      "urgency": "CRITICAL"
     },
     {
       "id": "karene_wpforms_capsule_120682",
       "company": "KarenE client (event management)",
-      "heat_score": 67,
-      "urgency": "HOT"
-    },
-    {
-      "id": "steek_lab_francois1",
-      "company": "Steek Lab",
-      "heat_score": 64,
+      "heat_score": 61,
       "urgency": "HOT"
     }
   ],
@@ -96,7 +96,7 @@
     "target_monthly_usd": 3000,
     "total_revenue_usd": 0,
     "revenue_gap_usd": 3000,
-    "proposals_sent": 2,
+    "proposals_sent": 3,
     "replies_received": 0,
     "calls_booked": 0,
     "deals_won": 0,
@@ -104,17 +104,17 @@
     "call_rate_pct": 0,
     "win_rate_pct": 0,
     "primary_bottleneck": "outbound volume",
-    "bottleneck_prescription": "Only 2 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
+    "bottleneck_prescription": "Only 3 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
   },
   "study_sources_scanned": {
-    "hn": 8,
+    "hn": 9,
     "github_repos": 0,
     "n8n_latest": 10
   },
-  "last_evolution_summary": "Added high-intent Scout queries targeting n8n error handling and SMB AI agent workflows to capture immediate production reliability demand.",
+  "last_evolution_summary": "Pruned 2 zero-hit query(s): \"n8n\" error handling webhooks fail-safe; AI agent workflow automation small business CRM.",
   "requested_upgrades_total": 0,
   "conversion_funnel": {
-    "proposals_sent": 2,
+    "proposals_sent": 3,
     "replies_received": 0,
     "calls_booked": 0,
     "deals_won": 0,
