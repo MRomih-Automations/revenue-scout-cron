@@ -21,36 +21,50 @@
     332111
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-11-30T09:54:24.193Z",
-  "heartbeat_unix": 1796032464193,
+  "last_run_timestamp": "2026-11-30T10:12:10.375Z",
+  "heartbeat_unix": 1796033530375,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
-  "issues_scanned": 196,
+  "issues_scanned": 212,
   "qualified_bounties_found": 0,
   "last_bounty_title": "HN Lead: samdhitosaja (n8n)",
-  "hn_scanned_hits": 46,
+  "hn_scanned_hits": 62,
   "reddit_scanned_posts": 0,
   "query_stats": {
     "\"n8n\" OR \"Make\" automation agency partner": {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 80,
-      "last_run_at": "2026-11-30T09:54:24.193Z"
+      "zero_hit_runs": 81,
+      "last_run_at": "2026-11-30T10:12:10.375Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 86,
-      "last_run_at": "2026-11-30T09:54:24.193Z"
+      "zero_hit_runs": 87,
+      "last_run_at": "2026-11-30T10:12:10.375Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 4,
       "qualified_leads": 2,
-      "zero_hit_runs": 71,
-      "last_run_at": "2026-11-30T09:54:24.193Z"
+      "zero_hit_runs": 72,
+      "last_run_at": "2026-11-30T10:12:10.375Z"
+    },
+    "n8n AI agent human in the loop approval": {
+      "query": "n8n AI agent human in the loop approval",
+      "hits": 0,
+      "qualified_leads": 0,
+      "zero_hit_runs": 1,
+      "last_run_at": "2026-11-30T10:12:10.375Z"
+    },
+    "agency operations automations n8n white-label": {
+      "query": "agency operations automations n8n white-label",
+      "hits": 0,
+      "qualified_leads": 0,
+      "zero_hit_runs": 1,
+      "last_run_at": "2026-11-30T10:12:10.375Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-11-30T10:08:53.363Z",
