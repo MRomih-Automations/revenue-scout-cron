@@ -21,8 +21,8 @@
     332111
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-11-30T12:59:49.579Z",
-  "heartbeat_unix": 1796043589579,
+  "last_run_timestamp": "2026-11-30T13:54:20.172Z",
+  "heartbeat_unix": 1796046860172,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 207,
@@ -35,36 +35,36 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 84,
-      "last_run_at": "2026-11-30T12:59:49.579Z"
+      "zero_hit_runs": 85,
+      "last_run_at": "2026-11-30T13:54:20.172Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 90,
-      "last_run_at": "2026-11-30T12:59:49.579Z"
+      "zero_hit_runs": 91,
+      "last_run_at": "2026-11-30T13:54:20.172Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 4,
       "qualified_leads": 2,
-      "zero_hit_runs": 75,
-      "last_run_at": "2026-11-30T12:59:49.579Z"
+      "zero_hit_runs": 76,
+      "last_run_at": "2026-11-30T13:54:20.172Z"
     },
     "n8n AI agent human in the loop approval": {
       "query": "n8n AI agent human in the loop approval",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 4,
-      "last_run_at": "2026-11-30T12:59:49.579Z"
+      "zero_hit_runs": 5,
+      "last_run_at": "2026-11-30T13:54:20.172Z"
     },
     "agency operations automations n8n white-label": {
       "query": "agency operations automations n8n white-label",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 4,
-      "last_run_at": "2026-11-30T12:59:49.579Z"
+      "zero_hit_runs": 5,
+      "last_run_at": "2026-11-30T13:54:20.172Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-11-30T10:08:53.363Z",
