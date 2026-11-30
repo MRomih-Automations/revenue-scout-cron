@@ -53,7 +53,7 @@
       "last_run_at": "2026-11-30T09:54:24.193Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-11-29T09:44:48.227Z",
+  "last_ceo_brain_timestamp": "2026-11-30T10:08:53.363Z",
   "human_escalation_active": false,
   "last_push_title": "Autonomous Standby",
   "n8n_topics_scanned": 8,
@@ -61,21 +61,21 @@
   "hn_signals_scanned": 8,
   "templates_in_lead_magnet": 4,
   "active_governance_schedules": 6,
-  "active_dynamic_queries": 3,
+  "active_dynamic_queries": 5,
   "distilled_company_rules_count": 0,
   "active_experiment_status": "RUNNING",
   "open_deal_momentum": [
     {
       "id": "steek_lab_francois1",
       "company": "Steek Lab",
-      "heat_score": 82,
+      "heat_score": 76,
       "urgency": "CRITICAL"
     },
     {
       "id": "kkrova_airtable_gumroad_329131",
       "company": "Gumroad Store (kkrova)",
-      "heat_score": 78,
-      "urgency": "CRITICAL"
+      "heat_score": 72,
+      "urgency": "HOT"
     },
     {
       "id": "karene_wpforms_capsule_120682",
@@ -103,7 +103,7 @@
     "github_repos": 0,
     "n8n_latest": 10
   },
-  "last_evolution_summary": "Pruned 2 zero-hit query(s): \"n8n\" error handling webhooks fail-safe; AI agent workflow automation small business CRM.",
+  "last_evolution_summary": "Added high-intent Scout queries targeting human-in-the-loop AI approval flows and white-label agency automation partnerships to expand pipeline volume.",
   "requested_upgrades_total": 0,
   "conversion_funnel": {
     "proposals_sent": 3,
