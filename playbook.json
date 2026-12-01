@@ -7,9 +7,9 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "target_source": "all",
       "vertical_hint": "b2b_gtm_and_lead_triage",
-      "hits": 5,
-      "qualified_leads": 3,
-      "zero_hit_runs": 80
+      "hits": 6,
+      "qualified_leads": 4,
+      "zero_hit_runs": 85
     },
     {
       "query": "zapier OR make migration n8n",
@@ -17,18 +17,18 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 86
+      "zero_hit_runs": 112
     },
     {
       "query": "n8n self-hosted queue mode webhook",
       "target_source": "all",
       "vertical_hint": "ecommerce_and_creators",
-      "hits": 4,
-      "qualified_leads": 2,
-      "zero_hit_runs": 71
+      "hits": 5,
+      "qualified_leads": 3,
+      "zero_hit_runs": 76
     },
     {
-      "query": "n8n AI agent human in the loop approval",
+      "query": "n8n architecture review production webhook scaling",
       "target_source": "all",
       "vertical_hint": "b2b_gtm_and_lead_triage",
       "hits": 0,
@@ -36,9 +36,9 @@
       "zero_hit_runs": 0
     },
     {
-      "query": "agency operations automations n8n white-label",
+      "query": "postgresql locking queue mode n8n bottleneck",
       "target_source": "all",
-      "vertical_hint": "smb_healthcare_and_services",
+      "vertical_hint": "ecommerce_and_creators",
       "hits": 0,
       "qualified_leads": 0,
       "zero_hit_runs": 0
@@ -48,7 +48,7 @@
     "For buyers mentioning broken production webhooks, silent sync drops, or unreliable past freelancers, lead with the $150 fixed 48-hour Credited Diagnostic Audit (100% credited toward full build).",
     "For Zapier or Make bill-shock migration threads, quantify task-cost savings on self-hosted n8n queue mode (Redis + worker containers) paired with HMAC SHA-256 verification and idempotency keys.",
     "For digital/marketing agency partners seeking white-label automation capacity, emphasize Follow-the-Sun UTC+2 turnaround, NDA readiness, and reusable sub-workflow error handlers ($45–$65/hr).",
-    "For AI workflow seekers, highlight fail-closed approval patterns and asynchronous human-in-the-loop validation to prevent silent agent hallucinations.",
+    "For autonomous AI agent infrastructure and stateful backend orchestration seekers, highlight secure code sandboxes, headless email routing, and Postgres locking for n8n booking bots.",
     "Every proposal and outreach note must cite github.com/MRomih-Automations/n8n-ai-lead-triage-kit and contra.com/mohamed_romih_jj5w3q2x, and sign strictly as 'Mohamed Romih | MRomih Automations'.",
     "On public community forums like Make.com, verify account health and avoid triggers that cause moderation holds to ensure instant pitch visibility before threads saturate with competitors."
   ],
