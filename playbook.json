@@ -49,7 +49,8 @@
     "For Zapier or Make bill-shock migration threads, quantify task-cost savings on self-hosted n8n queue mode (Redis + worker containers) paired with HMAC SHA-256 verification and idempotency keys.",
     "For digital/marketing agency partners seeking white-label automation capacity, emphasize Follow-the-Sun UTC+2 turnaround, NDA readiness, and reusable sub-workflow error handlers ($45–$65/hr).",
     "For AI workflow seekers, highlight fail-closed approval patterns and asynchronous human-in-the-loop validation to prevent silent agent hallucinations.",
-    "Every proposal and outreach note must cite github.com/MRomih-Automations/n8n-ai-lead-triage-kit and contra.com/mohamed_romih_jj5w3q2x, and sign strictly as 'Mohamed Romih | MRomih Automations'."
+    "Every proposal and outreach note must cite github.com/MRomih-Automations/n8n-ai-lead-triage-kit and contra.com/mohamed_romih_jj5w3q2x, and sign strictly as 'Mohamed Romih | MRomih Automations'.",
+    "On public community forums like Make.com, verify account health and avoid triggers that cause moderation holds to ensure instant pitch visibility before threads saturate with competitors."
   ],
   "offer_ladder": {
     "diagnostic_audit": {
@@ -267,5 +268,6 @@
       "distilled_at": "2026-11-25T22:27:00.000Z"
     }
   ],
-  "distilled_company_rules": []
+  "distilled_company_rules": [],
+  "_rawPresent": true
 }
