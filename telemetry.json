@@ -24,8 +24,8 @@
     332530
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-01T17:34:22.954Z",
-  "heartbeat_unix": 1796146462954,
+  "last_run_timestamp": "2026-12-01T18:22:40.737Z",
+  "heartbeat_unix": 1796149360737,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 198,
@@ -38,36 +38,36 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 6,
       "qualified_leads": 4,
-      "zero_hit_runs": 91,
-      "last_run_at": "2026-12-01T17:34:22.954Z"
+      "zero_hit_runs": 92,
+      "last_run_at": "2026-12-01T18:22:40.737Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 118,
-      "last_run_at": "2026-12-01T17:34:22.954Z"
+      "zero_hit_runs": 119,
+      "last_run_at": "2026-12-01T18:22:40.737Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 82,
-      "last_run_at": "2026-12-01T17:34:22.954Z"
+      "zero_hit_runs": 83,
+      "last_run_at": "2026-12-01T18:22:40.737Z"
     },
     "n8n architecture review production webhook scaling": {
       "query": "n8n architecture review production webhook scaling",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 6,
-      "last_run_at": "2026-12-01T17:34:22.954Z"
+      "zero_hit_runs": 7,
+      "last_run_at": "2026-12-01T18:22:40.737Z"
     },
     "postgresql locking queue mode n8n bottleneck": {
       "query": "postgresql locking queue mode n8n bottleneck",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 6,
-      "last_run_at": "2026-12-01T17:34:22.954Z"
+      "zero_hit_runs": 7,
+      "last_run_at": "2026-12-01T18:22:40.737Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-01T11:11:50.144Z",
