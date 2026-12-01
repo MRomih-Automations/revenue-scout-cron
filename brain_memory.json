@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1.0",
-  "last_updated": "2026-11-30T10:08:53.362Z",
+  "last_updated": "2026-12-01T05:36:56.232Z",
   "agency": {
     "name": "MRomih Automations",
     "founder": "Mohamed Romih",
@@ -152,13 +152,21 @@
       "interval_days": 2,
       "last_checked": "2026-11-29T10:33:00Z",
       "description": "Every 48h check for matched buyer briefs, inbox leads, and gig conversion metrics in logged-in Chrome without altering indexed gig titles/tags.",
-      "last_check_note": "2026-11-29: Bot-check challenge (PXCR10002539) blocked /inbox. Login mromih7 confirmed. Human verification required."
+      "last_check_note": "2026-11-29: Bot-check challenge (PXCR10002539) blocked /inbox. Login mromih7 confirmed. Human verification required.",
+      "paused": true,
+      "mode": "manual_only",
+      "status": "PAUSED",
+      "pause_reason": "PerimeterX bot-check (PXCR10002539) blocks automated Chrome /inbox access; handled manually via Fiverr phone app + Gmail Spectator alerts."
     },
     "contra_free_sweep": {
       "name": "Contra Free-Tier Jobs Sweep",
       "interval_days": 2,
       "last_checked": "2026-11-29T10:38:00Z",
-      "description": "Every 48h scan new free-tier automation, n8n, and AI briefs on Contra and apply with public repo and case studies."
+      "description": "Every 48h scan new free-tier automation, n8n, and AI briefs on Contra and apply with public repo and case studies.",
+      "paused": true,
+      "mode": "manual_only",
+      "status": "PAUSED",
+      "pause_reason": "Contra Free tier hard-caps visibility to 3 jobs and paywalls search/filters behind Pro; future Contra briefs handled manually or via external Scout signals."
     },
     "linkedin_outreach": {
       "name": "LinkedIn Content & Founder Outreach",
@@ -194,12 +202,12 @@
       "dm_url": "https://community.n8n.io/t/ai-automation-engineer-n8n-ai-agents-follow-up/331544",
       "dm_sent_at": "2026-11-28T10:43:00Z",
       "last_touched_at": "2026-11-28T10:43:00Z",
-      "last_checked_at": "2026-11-29T10:43:00Z",
-      "follow_up_due_at": "2026-12-01T10:43:00Z",
+      "last_checked_at": "2026-12-01T05:33:00Z",
+      "follow_up_due_at": "2026-12-03T10:43:00Z",
       "follow_up_staged": true,
       "follow_up_copy": "Hi Francois,\n\nThanks for connecting! Your focus on production n8n workflows and AI agents for small-business ops (scheduling, telephony, CRM, and accounting APIs) aligns directly with our core engineering stack.\n\nWe architect autonomous n8n pipelines with enterprise reliability patterns—including webhook verification, sub-workflow error routing, and live CRM synchronization. You can inspect an open-source example of our architecture here:\nhttps://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\n\nOur live workflow case studies are available at:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nRate & Availability:\n- Target Rate: $45/hr (within your $20–$55/hr budget)\n- Availability: 20–30 hrs/week; available for the weekly sync and ready to kick off with the small paid trial task immediately.\n\nGlad to hop on a quick 20-minute intro call this week—let me know what time works best.\n\nBest regards,\nMohamed Romih | MRomih Automations",
       "heat_score": 76,
-      "notes": "2026-11-28 update: LinkedIn invitation still Pending (not withdrawn). After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331544 (HTTP 200) to Francois1 with Contra 1080p demo + GitHub repo; verified in /messages/sent. Next follow-up due 2026-12-01. 2026-11-29: LinkedIn invite still Pending (4d). Inbox: 0 new messages. Next follow-up 2026-12-01."
+      "notes": "2026-11-28 update: LinkedIn invitation still Pending (not withdrawn). After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331544 (HTTP 200) to Francois1 with Contra 1080p demo + GitHub repo; verified in /messages/sent. Next follow-up due 2026-12-01. 2026-11-29: LinkedIn invite still Pending (4d). Inbox: 0 new messages. Next follow-up 2026-12-01. 2026-12-01 read-only check: DM #331544 still has 1 post (1 view, 0 replies from Francois1). Sent ZERO follow-ups. Next check: 2026-12-03."
     },
     {
       "id": "kkrova_airtable_gumroad_329131",
@@ -215,8 +223,8 @@
       "dm_url": "https://community.n8n.io/t/gumroad-to-airtable-integration-quick-follow-up/331545",
       "dm_sent_at": "2026-11-28T10:46:00Z",
       "last_touched_at": "2026-11-28T10:46:00Z",
-      "last_checked_at": "2026-11-28T10:47:00Z",
-      "follow_up_due_at": "2026-12-01T10:46:00Z",
+      "last_checked_at": "2026-12-01T05:33:00Z",
+      "follow_up_due_at": "2026-12-03T10:46:00Z",
       "follow_up_staged": true,
       "proposal_copy": "Hi kkrova,\n\nI’m Mohamed Romih, Founder and Principal Automation Architect at MRomih Automations. I read your post regarding your upcoming Gumroad store launch and your past frustrating experience with unreliable freelancers. Building bulletproof, production-grade syncs is our core specialty.\n\nTo ensure your data flows seamlessly without silent failures, we engineer resilient pipelines rather than basic triggers. For your project, we will implement:\n- Cryptographic Webhook Verification (HMAC SHA-256) so only authentic Gumroad events are processed\n- Idempotency & Duplicate Prevention using transaction IDs so records never double-write in Airtable\n- Enterprise Error-Handling Sub-Workflows with instant alerting and payload logging so zero sales slip through\n\nYou can inspect an open-source example of our n8n architecture here: https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit and view our live workflow case studies on Contra: https://contra.com/mohamed_romih_jj5w3q2x.\n\nI am submitting my proposal directly through your Airtable form and am ready to build, test, and document this pipeline cleanly before your store launch.\n\nBest regards,\nMohamed Romih | MRomih Automations",
       "heat_score": 72,
@@ -224,7 +232,7 @@
         "https://community.make.com/t/airtable-automation-developer-needed/120066"
       ],
       "duplicate_check_note": "Confirmed exact duplicate cross-post on Make Community #120066 (@Alex_Gayton56, same Airtable form appkK1MZ2cLhJYQlR/pagE4pCmCjCzloG9u/form, 0 replies by author, still open); zero duplicate outreach sent (2026-11-27).",
-      "notes": "2026-11-28 update: After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331545 (HTTP 200) to kkrova after 75s anti-spam pause, citing Contra 1080p demo + profile; verified in /messages/sent. Airtable form & duplicate Make #120066 untouched. Next follow-up due 2026-12-01."
+      "notes": "2026-11-28 update: After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331545 (HTTP 200) to kkrova after 75s anti-spam pause, citing Contra 1080p demo + profile; verified in /messages/sent. Airtable form & duplicate Make #120066 untouched. Next follow-up due 2026-12-01. 2026-12-01 read-only check: DM #331545 still has 1 post (1 view, 0 replies from kkrova). Sent ZERO follow-ups. Next check: 2026-12-03."
     },
     {
       "id": "karene_wpforms_capsule_120682",
@@ -235,14 +243,17 @@
       "application_method": "make_community_thread_reply",
       "role": "Make.com WPForms Pro to Capsule CRM Integration",
       "budget": "not_stated",
-      "status": "PROPOSAL_AWAITING_MOD_APPROVAL",
+      "status": "CLOSED_LOST",
       "submitted_at": "2026-11-27T14:45:47Z",
-      "last_checked_at": "2026-11-29T10:31:00Z",
-      "follow_up_due_at": "2026-12-01T14:00:00Z",
+      "last_checked_at": "2026-12-01T05:29:00Z",
+      "follow_up_due_at": null,
       "follow_up_staged": true,
-      "heat_score": 61,
+      "heat_score": 0,
       "proposal_copy": "Hi Karen,\n\nI can help you build and structure these Make.com scenarios connecting WPForms Pro to Capsule CRM cleanly—handling contact lookup, update-or-create logic, tagging, linking related contacts, and your post-event field cleanup scenario.\n\nA few things I will build in from the start:\n\n- Dedup/update-or-create on email: Search Capsule first, update if found, create if not—with contact linking handled in the same flow.\n- Transpond-safe tagging: Append new tags without wiping existing ones, so your Transpond automations (project setup) fire reliably without needing a separate Capsule create project step.\n- Post-event cleanup scenario: A clean scheduled run to clear down event fields once each event wraps up.\n- Modular structure: Built so duplicating everything for next year's events—or your early 2027 membership/conference Capsule instance—takes minutes instead of a rebuild.\n\nGiven your volume (~200 registrations per event with an initial flurry), I'll also wire in an error alert so you're notified immediately if any submission fails before reaching Capsule.\n\nIf you'd like a low-risk way to kick off, I offer a fixed $150 48-hour Diagnostic Audit & Setup Kickoff (100% credited toward the full build, typically $400-$650 fixed depending on final cleanup and Transpond logic):\nhttps://contra.com/s/P3OLWZcP-48-hour-n8n-make-workflow-emergency-fix-and-diagnostic-audit\n\nYou can also view my automation profile and live workflow demo here:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nHappy to review your WPForms field mapping and Capsule CRM tagging rules whenever you're ready—feel free to reply here or message me directly.\n\nBest regards,\nMohamed Romih | MRomih Automations",
-      "notes": "Thread has ~10 competitors; pinchstudio quoted $400/3 days; Guzen quoted $45-60/hr. Karen actively replied 11 mins before our inspection. No budget stated. Future scope: separate Capsule instance for membership/conferences in early 2027. 2026-11-28 read-only check: Thread open (31/31 approved posts, closes in 9d, no KarenE reply since #11); zero messages sent today. IMPORTANT: mohamed_romih's reply sits in AWAITING APPROVAL (19h) at /120682/32 alongside automated system DM 'Account temporarily on hold' (/t/account-temporarily-on-hold/120699/1) pending Make staff review. 2026-11-29 read-only check: Thread now 36 total posts (up 5). Mohamed_Romih reply still hidden/AWAITING MOD APPROVAL. Competitors Franck_R, hualei1205 also hidden. KarenE not replied since #11. Zero messages sent. Next check: 2026-12-01T14:00:00Z."
+      "notes": "Thread has ~10 competitors; pinchstudio quoted $400/3 days; Guzen quoted $45-60/hr. Karen actively replied 11 mins before our inspection. No budget stated. Future scope: separate Capsule instance for membership/conferences in early 2027. 2026-11-28 read-only check: Thread open (31/31 approved posts, closes in 9d, no KarenE reply since #11); zero messages sent today. IMPORTANT: mohamed_romih's reply sits in AWAITING APPROVAL (19h) at /120682/32 alongside automated system DM 'Account temporarily on hold' (/t/account-temporarily-on-hold/120699/1) pending Make staff review. 2026-11-29 read-only check: Thread now 36 total posts (up 5). Mohamed_Romih reply still hidden/AWAITING MOD APPROVAL. Competitors Franck_R, hualei1205 also hidden. KarenE not replied since #11. Zero messages sent. Next check: 2026-12-01T14:00:00Z. 2026-12-01 terminal check: Mohamed_Romih reply approved as #64 (id:290546) at 2026-11-30T07:42:37Z. Thread hit 91+ posts; KarenE posted #85-#87 at 2026-11-30T12:20-12:59Z asking Inno & Richie for email and stating uncontacted applicants were not shortlisted. Marked CLOSED_LOST.",
+      "closed_at": "2026-11-30T13:00:00Z",
+      "source_post_url": "https://community.make.com/t/integration-from-wpforms-to-capsule-crm/120682/64",
+      "loss_reason": "Post #64 approved Nov 30 07:42Z after mod-hold delay; KarenE overwhelmed by 91+ replies and shortlisted Inno_Ekeh & Richie (#85-#87)."
     }
   ],
   "published_templates": [
@@ -531,6 +542,21 @@
         "Live r/freelances_forhire cross-post (1y6vf2d) explicitly requires 'an active Upwork profile and good reviews', whereas Mohamed's Upwork profile (created 2026-11-24) currently has 0 reviews.",
         "Red flags: 1-karma dormant account recruiting strangers with reviewed Upwork profiles across unrelated niches (Financial modeling + AutoCAD permit sets + n8n/Make/Zapier), truncated title text with zero contact email/URL, and unverified Upwork agency ('Dalto').",
         "Reddit browser session is LOGGED_OUT and no Reddit account exists in accounts_vault.json."
+      ]
+    },
+    {
+      "id": "n8n_manisman_332530_20261201",
+      "author": "@Manisman (Julis James)",
+      "source": "n8n Community Jobs #332530",
+      "urls": [
+        "https://community.n8n.io/t/looking-for-an-automation-engineer-n8n-booking-bot-stateful-crm-sync-workflow/332530"
+      ],
+      "audited_at": "2026-12-01T05:33:00Z",
+      "verdict": "SKIPPED_CLOSED_FILLED_BY_AUTHOR",
+      "reasons": [
+        "Post #7 by @Manisman (2026-12-01T03:00:13Z) explicitly closed hiring before outreach: \"I’ll make do this the replies and DMs I have for now as they address my concerns and are good fit to proceed on the project\".",
+        "Thread closed: true (bartv locked replies at 05:00:09Z); no external form or email provided in thread or profile.",
+        "Per Section 0 Standing Autonomy Policy (\"Closed / filled / hired thread -> Stop outreach, log as closed, skip — do NOT send\"), skipped DM despite Message button being enabled on /u/Manisman/summary. Noted architecture pattern: Postgres exclusion constraints + Postgres chat state + HubSpot manual email dedup upsert."
       ]
     }
   ]

@@ -376,102 +376,144 @@ async function updateLiveTelemetry(metrics, seenN8nTopics, seenLeadIds, querySta
 
   const owner = 'MRomih-Automations';
   const repo = 'revenue-scout-cron';
+  const MAX_ATTEMPTS = 3;
+  const ghHeaders = {
+    'Authorization': 'token ' + token,
+    'User-Agent': 'CloudScout',
+    'Accept': 'application/vnd.github.v3+json'
+  };
 
-  try {
-    let sha = null;
-    let existingData = {};
-    let existingSeen = [];
-    let existingLeadIds = [];
-    const existing = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
-      headers: { 'Authorization': 'token ' + token, 'User-Agent': 'CloudScout', 'Accept': 'application/vnd.github.v3+json' }
-    });
-    if (existing.ok) {
-      const data = await existing.json();
-      sha = data.sha;
-      try {
-        const parsed = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
-        if (parsed && typeof parsed === 'object') {
-          existingData = parsed;
-          if (Array.isArray(parsed.seen_n8n_topics)) existingSeen = parsed.seen_n8n_topics;
-          if (Array.isArray(parsed.seen_lead_ids)) existingLeadIds = parsed.seen_lead_ids;
+  const sleepJittered = async (reason) => {
+    const waitMs = 1500 + Math.floor(Math.random() * 1501);
+    console.warn(`[Telemetry] ${reason}; retrying with fresh SHA in ${waitMs}ms...`);
+    await new Promise(r => setTimeout(r, waitMs));
+  };
+
+  let lastIssueSummary = 'Unknown telemetry persistence error';
+  let lastErrorDetails = '';
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      let sha = null;
+      let existingData = {};
+      let existingSeen = [];
+      let existingLeadIds = [];
+      const existing = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
+        headers: ghHeaders
+      });
+
+      if (existing.ok) {
+        const data = await existing.json();
+        sha = data.sha;
+        try {
+          const parsed = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
+          if (parsed && typeof parsed === 'object') {
+            existingData = parsed;
+            if (Array.isArray(parsed.seen_n8n_topics)) existingSeen = parsed.seen_n8n_topics;
+            if (Array.isArray(parsed.seen_lead_ids)) existingLeadIds = parsed.seen_lead_ids;
+          }
+        } catch (e) {}
+      } else if (existing.status !== 404) {
+        const getErrText = await existing.text().catch(() => '');
+        lastIssueSummary = `GitHub Contents API GET failed with HTTP ${existing.status}`;
+        lastErrorDetails = getErrText;
+        if (attempt < MAX_ATTEMPTS) {
+          await sleepJittered(`GET telemetry.json HTTP ${existing.status} (attempt ${attempt}/${MAX_ATTEMPTS})`);
+          continue;
         }
-      } catch (e) {}
-    }
-
-    const mergedSeen = Array.from(new Set([...existingSeen, ...(seenN8nTopics || [])])).slice(-100);
-    const mergedLeadIds = Array.from(new Set([...existingLeadIds, ...Array.from(seenLeadIds || [])])).slice(-300);
-
-    let mergedQueryStats = existingData.query_stats && typeof existingData.query_stats === 'object'
-      ? { ...existingData.query_stats }
-      : {};
-    if (queryStats && typeof queryStats === 'object') {
-      const remoteStats = existingData.query_stats && typeof existingData.query_stats === 'object'
-        ? existingData.query_stats
-        : {};
-      const combined = {};
-      for (const [qKey, entry] of Object.entries(queryStats)) {
-        const remote = remoteStats[qKey] || {};
-        combined[qKey] = {
-          query: entry.query || qKey,
-          hits: Math.max(Number(entry.hits) || 0, Number(remote.hits) || 0),
-          qualified_leads: Math.max(Number(entry.qualified_leads) || 0, Number(remote.qualified_leads) || 0),
-          zero_hit_runs: Math.max(Number(entry.zero_hit_runs) || 0, Number(remote.zero_hit_runs) || 0),
-          run_hits: Number(entry.run_hits) || 0,
-          run_qualified: Number(entry.run_qualified) || 0
-        };
+        break;
       }
-      mergedQueryStats = finalizeQueryStats(combined);
-    }
 
-    const payload = {
-      ...existingData,
-      status: 'HEALTHY',
-      last_run_timestamp: new Date().toISOString(),
-      heartbeat_unix: Date.now(),
-      cron_interval: 'Every 30 minutes',
-      provider: 'GitHub Actions Enterprise Cloud',
-      issues_scanned: metrics.issues_scanned || 0,
-      qualified_bounties_found: metrics.bounties_found || 0,
-      last_bounty_title: metrics.last_bounty || existingData.last_bounty_title || null,
-      hn_scanned_hits: metrics.hn_scanned_hits || 0,
-      reddit_scanned_posts: metrics.reddit_scanned_posts || 0,
-      make_scanned_topics: metrics.make_scanned_topics || 0,
-      seen_n8n_topics: mergedSeen,
-      seen_lead_ids: mergedLeadIds,
-      query_stats: mergedQueryStats
-    };
+      const mergedSeen = Array.from(new Set([...existingSeen, ...(seenN8nTopics || [])])).slice(-100);
+      const mergedLeadIds = Array.from(new Set([...existingLeadIds, ...Array.from(seenLeadIds || [])])).slice(-300);
 
-    const jsonStr = JSON.stringify(payload, null, 2);
-    fs.writeFileSync(path.join(__dirname, 'telemetry.json'), jsonStr, 'utf8');
+      let mergedQueryStats = existingData.query_stats && typeof existingData.query_stats === 'object'
+        ? { ...existingData.query_stats }
+        : {};
+      if (queryStats && typeof queryStats === 'object') {
+        const remoteStats = existingData.query_stats && typeof existingData.query_stats === 'object'
+          ? existingData.query_stats
+          : {};
+        const combined = {};
+        for (const [qKey, entry] of Object.entries(queryStats)) {
+          const remote = remoteStats[qKey] || {};
+          combined[qKey] = {
+            query: entry.query || qKey,
+            hits: Math.max(Number(entry.hits) || 0, Number(remote.hits) || 0),
+            qualified_leads: Math.max(Number(entry.qualified_leads) || 0, Number(remote.qualified_leads) || 0),
+            zero_hit_runs: Math.max(Number(entry.zero_hit_runs) || 0, Number(remote.zero_hit_runs) || 0),
+            run_hits: Number(entry.run_hits) || 0,
+            run_qualified: Number(entry.run_qualified) || 0
+          };
+        }
+        mergedQueryStats = finalizeQueryStats(combined);
+      }
 
-    const body = {
-      message: 'telemetry: sync live cloud scout heartbeat [skip ci]',
-      content: Buffer.from(jsonStr).toString('base64')
-    };
-    if (sha) body.sha = sha;
+      const payload = {
+        ...existingData,
+        status: 'HEALTHY',
+        last_run_timestamp: new Date().toISOString(),
+        heartbeat_unix: Date.now(),
+        cron_interval: 'Every 30 minutes',
+        provider: 'GitHub Actions Enterprise Cloud',
+        issues_scanned: metrics.issues_scanned || 0,
+        qualified_bounties_found: metrics.bounties_found || 0,
+        last_bounty_title: metrics.last_bounty || existingData.last_bounty_title || null,
+        hn_scanned_hits: metrics.hn_scanned_hits || 0,
+        reddit_scanned_posts: metrics.reddit_scanned_posts || 0,
+        make_scanned_topics: metrics.make_scanned_topics || 0,
+        seen_n8n_topics: mergedSeen,
+        seen_lead_ids: mergedLeadIds,
+        query_stats: mergedQueryStats
+      };
 
-    const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
-      method: 'PUT',
-      headers: {
-        'Authorization': 'token ' + token,
-        'User-Agent': 'CloudScout',
-        'Accept': 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(body)
-    });
+      const jsonStr = JSON.stringify(payload, null, 2);
+      fs.writeFileSync(path.join(__dirname, 'telemetry.json'), jsonStr, 'utf8');
 
-    if (putRes.ok) {
-      console.log('[Telemetry] Live cloud telemetry synced to repository.');
-    } else {
+      const body = {
+        message: 'telemetry: sync live cloud scout heartbeat [skip ci]',
+        content: Buffer.from(jsonStr).toString('base64')
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
+        method: 'PUT',
+        headers: {
+          ...ghHeaders,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+
+      if (putRes.ok) {
+        console.log(`[Telemetry] Live cloud telemetry synced to repository (attempt ${attempt}/${MAX_ATTEMPTS}).`);
+        return;
+      }
+
       const errText = await putRes.text().catch(() => '');
+      lastIssueSummary = `GitHub Contents API PUT failed with HTTP ${putRes.status}`;
+      lastErrorDetails = errText;
+
+      const isConflictRace = putRes.status === 409 || putRes.status === 422;
+      if (isConflictRace && attempt < MAX_ATTEMPTS) {
+        await sleepJittered(`GitHub PUT HTTP ${putRes.status} conflict (attempt ${attempt}/${MAX_ATTEMPTS})`);
+        continue;
+      }
+
       console.log('[Telemetry] Sync status:', putRes.status);
-      await sendHealthAlert('Cloud Scout Telemetry Persistence', `GitHub Contents API PUT failed with HTTP ${putRes.status}`, errText);
+      break;
+    } catch (e) {
+      lastIssueSummary = 'Exception syncing telemetry.json to GitHub';
+      lastErrorDetails = e.stack || e.message;
+      console.warn(`[Telemetry] Error syncing telemetry (attempt ${attempt}/${MAX_ATTEMPTS}):`, e.message);
+      if (attempt < MAX_ATTEMPTS) {
+        await sleepJittered(`Exception during sync (attempt ${attempt}/${MAX_ATTEMPTS})`);
+        continue;
+      }
     }
-  } catch (e) {
-    console.warn('[Telemetry] Error syncing telemetry:', e.message);
-    await sendHealthAlert('Cloud Scout Telemetry Persistence', 'Exception syncing telemetry.json to GitHub', e.stack || e.message);
   }
+
+  await sendHealthAlert('Cloud Scout Telemetry Persistence', lastIssueSummary, lastErrorDetails);
 }
 
 async function scanAlgoraBounties(headers, metrics, memory, seenLeadIds) {
@@ -849,9 +891,13 @@ function extractGeminiFallbackFields(rawAi) {
   };
 }
 
+function hasExplicitHnHiringOrBuyerIntent(text) {
+  return /\b(hiring|who is hiring|looking to hire|want to hire|seeking (?:a |an )?(?:freelancer|contractor|developer|engineer|consultant|partner|agency)|looking for (?:a |an )?(?:freelancer|contractor|developer|engineer|consultant|partner|white[- ]label)|need (?:paid )?help (?:building|setting up|migrating|fixing|with our)|willing to pay|paid trial|dm me rates|budget\s*[:=]?\s*\$?\d+)\b|\[\s*hiring\s*\]/i.test(String(text || ''));
+}
+
 function isCommercialHnHit(hit) {
   if (!hit || !hit.objectID) return false;
-  const storyTitle = String(hit.story_title || '');
+  const storyTitle = String(hit.story_title || hit.title || '').trim();
   const rawBody = String(hit.comment_text || hit.story_text || hit.title || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const combined = `${storyTitle} ${rawBody}`;
   const lower = combined.toLowerCase();
@@ -862,6 +908,11 @@ function isCommercialHnHit(hit) {
     /^\s*(\[?\s*for hire\s*\]?|available for hire|seeking work)\b/i.test(rawBody) ||
     /\b(unpaid|equity only|commission only)\b/i.test(lower)
   ) {
+    return false;
+  }
+
+  // Skip Show HN / Launch HN tool/calculator launches unless explicit hiring or buyer request is stated
+  if (/^\s*(?:show|launch)\s+hn\b/i.test(storyTitle) && !hasExplicitHnHiringOrBuyerIntent(combined)) {
     return false;
   }
 
@@ -1175,7 +1226,7 @@ Commercial & Technical Playbook (playbook.json):
 ${playbookContext}
 
 Mandates:
-1. Assign "fit_score" (0-100): Score >= 75 ONLY for clear freelance/contractor hiring, agency partnership requests, Zapier/Make migration needs, broken webhook/CRM projects, or AI lead/voice agent builds. Score < 75 for general discussions or W-2-only full-time bigtech roles.
+1. Assign "fit_score" (0-100): Score >= 75 ONLY for clear freelance/contractor hiring, agency partnership requests, Zapier/Make migration needs, broken webhook/CRM projects, or AI lead/voice agent builds. Score <= 40 for "Show HN:" / "Launch HN:" developer tool, calculator, or product launches unless the text explicitly requests hiring or paid implementation help, and score < 75 for general discussions or W-2-only full-time bigtech roles.
 2. Classify into closest vertical_playbooks key and offer_ladder tier (pitch $150 48h Credited Diagnostic Audit if broken webhooks or Zapier/Make bill-shock appear).
 3. Draft tailored outreach copy & Antigravity prompt signed "Mohamed Romih | MRomih Automations". Strictly forbid robotic AI self-titles.
 
@@ -1195,9 +1246,11 @@ Output strictly valid JSON:
           study = safeJsonParse(rawAi);
           if (!study || typeof study.fit_score === 'undefined') throw new Error('Invalid JSON or missing fit_score from Gemini');
         } catch (e) {
-          const strongCommercial = /\b(freelancer|contractor|agency partner|white-label|zapier.*migrat|n8n.*hiring|who is hiring)\b/i.test(`${storyTitle} ${rawText}`);
+          const isShowLaunch = /^\s*(?:show|launch)\s+hn\b/i.test(storyTitle);
+          const hasExplicitHiring = hasExplicitHnHiringOrBuyerIntent(`${storyTitle} ${rawText}`);
+          const strongCommercial = (!isShowLaunch || hasExplicitHiring) && /\b(freelancer|contractor|agency partner|white-label|zapier.*migrat|n8n.*hiring|who is hiring)\b/i.test(`${storyTitle} ${rawText}`);
           study = {
-            fit_score: strongCommercial ? 78 : 65,
+            fit_score: (isShowLaunch && !hasExplicitHiring) ? 35 : (strongCommercial ? 78 : 65),
             score_rationale: 'Heuristic scoring fallback evaluating freelance/partner/migration signal strength.',
             matched_vertical: /scrap|playwright|crawl|extract/i.test(rawText) ? 'scraping_and_data_pipelines' : 'b2b_gtm_and_lead_triage',
             recommended_offer_tier: /broken|fail|zapier|migrat/i.test(rawText) ? 'diagnostic_audit' : 'production_pipeline',
@@ -1514,6 +1567,9 @@ async function run() {
     const mockMicro = isQualifiedRedditPost({ id: 'r3', title: '[Hiring] Quick $25 fix for zapier webhook', selftext: 'Budget $25 fixed.' }, 'forhire');
     const mockHnWhoIsHiring = isCommercialHnHit({ objectID: 'hn1', story_title: 'Ask HN: Who is hiring? (November 2026)', comment_text: 'Looking for a remote freelance n8n + webhook contractor to fix HubSpot CRM sync.' });
     const mockHnWantHired = isCommercialHnHit({ objectID: 'hn2', story_title: 'Ask HN: Who wants to be hired? (November 2026)', comment_text: 'Available for hire n8n developer.' });
+    const mockHnShowCalc = isCommercialHnHit({ objectID: 'hn3', title: 'Show HN: Zapier/Make vs. self-hosted n8n cost calculator', story_text: 'Compare Zapier migration cost for freelancers and agencies.' });
+    const mockHnShowComment = isCommercialHnHit({ objectID: 'hn4', story_title: 'Show HN: Zapier/Make vs. self-hosted n8n cost calculator', comment_text: 'Self hosted n8n vs zapier cost comparison tool.' });
+    const mockHnShowHiring = isCommercialHnHit({ objectID: 'hn5', story_title: 'Show HN: Open-source n8n webhook CRM sync', comment_text: 'Looking to hire a freelance n8n contractor for HubSpot CRM webhook setup, budget: $600.' });
     const mockN8nMigration = isCommercialN8nTopic({ id: 999001, title: 'Zapier bill shock migrating 40 zaps to self-hosted n8n queue mode' }, 'latest');
     const mockN8nBasic = isCommercialN8nTopic({ id: 999002, title: 'How do I format a date in set node?' }, 'latest');
     const mockN8nShowcase1 = isCommercialN8nTopic({ id: 999003, title: 'Why I built a self-hosted n8n queue mode monitor (open-source)' }, 'latest');
@@ -1527,12 +1583,13 @@ async function run() {
 
     if (
       !mockHiring || !mockFreelanceForHire || !mockRedditMake || mockForHire || mockMicro ||
-      !mockHnWhoIsHiring || mockHnWantHired || !mockN8nMigration || mockN8nBasic ||
+      !mockHnWhoIsHiring || mockHnWantHired || mockHnShowCalc || mockHnShowComment || !mockHnShowHiring ||
+      !mockN8nMigration || mockN8nBasic ||
       mockN8nShowcase1 || mockN8nShowcase2 || !mockN8nBodyShowcase || !mockN8nShowcaseHiringOverride ||
       !mockMakeHireHelp || mockMakeOfferHelp || !mockMakeToN8nMigration || !oauthDryFallback
     ) {
       throw new Error(
-        `Scout pre-filter self-check failed: hiring=${mockHiring}, f4h=${mockFreelanceForHire}, rMake=${mockRedditMake}, forHire=${mockForHire}, micro=${mockMicro}, hnHiring=${mockHnWhoIsHiring}, hnWantHired=${mockHnWantHired}, n8nMig=${mockN8nMigration}, n8nBasic=${mockN8nBasic}, show1=${mockN8nShowcase1}, show2=${mockN8nShowcase2}, bodyShow=${mockN8nBodyShowcase}, showHire=${mockN8nShowcaseHiringOverride}, makeHire=${mockMakeHireHelp}, makeOffer=${mockMakeOfferHelp}, makeMig=${mockMakeToN8nMigration}, oauthDry=${oauthDryFallback}`
+        `Scout pre-filter self-check failed: hiring=${mockHiring}, f4h=${mockFreelanceForHire}, rMake=${mockRedditMake}, forHire=${mockForHire}, micro=${mockMicro}, hnHiring=${mockHnWhoIsHiring}, hnWantHired=${mockHnWantHired}, hnShowCalc=${mockHnShowCalc}, hnShowComment=${mockHnShowComment}, hnShowHiring=${mockHnShowHiring}, n8nMig=${mockN8nMigration}, n8nBasic=${mockN8nBasic}, show1=${mockN8nShowcase1}, show2=${mockN8nShowcase2}, bodyShow=${mockN8nBodyShowcase}, showHire=${mockN8nShowcaseHiringOverride}, makeHire=${mockMakeHireHelp}, makeOffer=${mockMakeOfferHelp}, makeMig=${mockMakeToN8nMigration}, oauthDry=${oauthDryFallback}`
       );
     }
 

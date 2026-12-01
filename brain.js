@@ -615,19 +615,28 @@ function evaluateGovernanceSchedules(memory, repoTemplates = []) {
   const dueBrowserSchedules = [];
 
   for (const [key, sched] of Object.entries(schedules)) {
+    const isPausedOrManual = Boolean(
+      sched.paused ||
+      sched.status === 'PAUSED' ||
+      sched.status === 'MANUAL_ONLY' ||
+      sched.mode === 'manual_only'
+    );
     const last = sched.last_checked ? new Date(sched.last_checked) : new Date(0);
     const intervalMs = (sched.interval_days || 7) * 24 * 60 * 60 * 1000;
     const nextDue = new Date(last.getTime() + intervalMs);
-    const isDue = now >= nextDue;
+    const isDue = !isPausedOrManual && now >= nextDue;
     const daysSince = ((now - last) / (24 * 60 * 60 * 1000)).toFixed(1);
 
     scheduleStatus[key] = {
       name: sched.name,
       interval_days: sched.interval_days,
       last_checked: sched.last_checked,
-      next_due: nextDue.toISOString(),
+      next_due: isPausedOrManual ? null : nextDue.toISOString(),
       is_due: isDue,
-      days_since: daysSince
+      days_since: daysSince,
+      paused: isPausedOrManual,
+      mode: sched.mode || (isPausedOrManual ? 'manual_only' : 'automated'),
+      pause_reason: sched.pause_reason || null
     };
 
     if (isDue && key !== 'github_lead_magnet_expansion' && key !== 'knowledge_distillation') {
@@ -2304,7 +2313,7 @@ async function run() {
         primary_bottleneck: pacing.primary_bottleneck
       },
       dueBrowserSweeps: governance.dueBrowserSchedules.map(s => `${s.id} (${s.interval_days}d)`),
-      schedules: Object.fromEntries(Object.entries(governance.scheduleStatus).map(([k, s]) => [k, `${s.interval_days}d (due=${s.is_due})`]))
+      schedules: Object.fromEntries(Object.entries(governance.scheduleStatus).map(([k, s]) => [k, s.paused ? `PAUSED (${s.mode})` : `${s.interval_days}d (due=${s.is_due})`]))
     });
     return;
   }
@@ -2369,7 +2378,9 @@ Agency Memory Ledgers:
 - Self-Upgraded Rules: ${JSON.stringify(memory.self_upgraded_rules || [], null, 2)}
 
 Governance Schedules Status (Current UTC: ${new Date().toISOString()}):
-${Object.entries(governance.scheduleStatus).map(([k, s]) => `  * ${s.name} (${k}): Every ${s.interval_days}d | Last: ${s.last_checked} | Next Due: ${s.next_due} | Due Now: ${s.is_due ? 'YES ⚠️' : 'NO ✅'} (${s.days_since}d ago)`).join('\n')}
+${Object.entries(governance.scheduleStatus).map(([k, s]) => s.paused
+  ? `  * ${s.name} (${k}): PAUSED / MANUAL-ONLY (${s.mode})${s.pause_reason ? ` — ${s.pause_reason}` : ''}`
+  : `  * ${s.name} (${k}): Every ${s.interval_days}d | Last: ${s.last_checked} | Next Due: ${s.next_due} | Due Now: ${s.is_due ? 'YES ⚠️' : 'NO ✅'} (${s.days_since}d ago)`).join('\n')}
 - Due Browser Platform Actions: ${governance.dueBrowserSchedules.length > 0 ? governance.dueBrowserSchedules.map(s => s.name).join(', ') : 'None'}
 - Lead Magnet Expansion Due: ${governance.leadMagnetDue ? `YES ⚠️ (Trigger Cloud Builder from Market Research Pain Points${ENABLE_LINKEDIN_POST_STAGING ? ' + Stage LinkedIn Showcase Post' : ''})` : 'NO ✅'} (Repo currently has ${governance.repoTemplateCount} templates: ${JSON.stringify(repoTemplates)})
 - Active Deals Follow-Up Due Now: ${governance.dueDeals.length > 0 ? governance.dueDeals.map(d => `${d.company} (${d.contact_person})`).join(', ') : 'None (Upcoming: ' + (governance.upcomingDeals.join(', ') || 'None') + ')'}
@@ -2707,6 +2718,9 @@ Fix all issues immediately and return the revised deliverable in valid JSON:
 
   // STAGE E: Clean Telegram Executive Report
   const schedLines = Object.entries(governance.scheduleStatus).map(([k, s]) => {
+    if (s.paused) {
+      return `• ⏸️ <b>${escapeHtml(s.name)}:</b> PAUSED / MANUAL-ONLY`;
+    }
     const nextDate = s.next_due ? s.next_due.split('T')[0] : 'Scheduled';
     const statusIcon = s.is_due ? '⚠️' : '✅';
     return `• ${statusIcon} <b>${escapeHtml(s.name)}:</b> ${s.is_due ? 'DUE NOW' : 'Next: ' + nextDate} (every ${s.interval_days}d)`;
