@@ -70,9 +70,9 @@
       "last_run_at": "2026-12-01T10:24:23.911Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-11-30T10:08:53.363Z",
-  "human_escalation_active": false,
-  "last_push_title": "Autonomous Standby",
+  "last_ceo_brain_timestamp": "2026-12-01T11:11:50.144Z",
+  "human_escalation_active": true,
+  "last_push_title": "Skill or knowledge request triggered for a new Postgres stateful booking blueprint to capture inboun",
   "n8n_topics_scanned": 8,
   "opire_rewards_scanned": 3,
   "hn_signals_scanned": 8,
@@ -85,19 +85,19 @@
     {
       "id": "steek_lab_francois1",
       "company": "Steek Lab",
-      "heat_score": 76,
-      "urgency": "CRITICAL"
+      "heat_score": 68,
+      "urgency": "HOT"
+    },
+    {
+      "id": "justadude_ai_browser_server_121069",
+      "company": "Justadude (Personal AI Assistant)",
+      "heat_score": 67,
+      "urgency": "HOT"
     },
     {
       "id": "kkrova_airtable_gumroad_329131",
       "company": "Gumroad Store (kkrova)",
-      "heat_score": 72,
-      "urgency": "HOT"
-    },
-    {
-      "id": "karene_wpforms_capsule_120682",
-      "company": "KarenE client (event management)",
-      "heat_score": 61,
+      "heat_score": 64,
       "urgency": "HOT"
     }
   ],
@@ -105,7 +105,7 @@
     "target_monthly_usd": 3000,
     "total_revenue_usd": 0,
     "revenue_gap_usd": 3000,
-    "proposals_sent": 3,
+    "proposals_sent": 4,
     "replies_received": 0,
     "calls_booked": 0,
     "deals_won": 0,
@@ -113,17 +113,17 @@
     "call_rate_pct": 0,
     "win_rate_pct": 0,
     "primary_bottleneck": "outbound volume",
-    "bottleneck_prescription": "Only 3 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
+    "bottleneck_prescription": "Only 4 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
   },
   "study_sources_scanned": {
-    "hn": 9,
+    "hn": 7,
     "github_repos": 0,
-    "n8n_latest": 10
+    "n8n_latest": 11
   },
-  "last_evolution_summary": "Added high-intent Scout queries targeting human-in-the-loop AI approval flows and white-label agency automation partnerships to expand pipeline volume.",
-  "requested_upgrades_total": 0,
+  "last_evolution_summary": "Pruned 2 zero-hit agent queries and added high-intent infrastructure queries targeting production webhook scaling and Postgres locking queue mode.",
+  "requested_upgrades_total": 1,
   "conversion_funnel": {
-    "proposals_sent": 3,
+    "proposals_sent": 4,
     "replies_received": 0,
     "calls_booked": 0,
     "deals_won": 0,

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1.0",
-  "last_updated": "2026-12-01T07:32:12.004Z",
+  "last_updated": "2026-12-01T11:11:50.142Z",
   "agency": {
     "name": "MRomih Automations",
     "founder": "Mohamed Romih",
@@ -61,7 +61,7 @@
     "brain_hours": 24,
     "scout_stall_threshold_hours": 3,
     "overall_status": "HEALTHY",
-    "last_verified_healthy_at": "2026-11-30T10:08:41.433Z",
+    "last_verified_healthy_at": "2026-12-01T11:11:33.806Z",
     "components": {
       "gmail_spectator": {
         "interval_minutes": 5,
@@ -71,12 +71,12 @@
       "cloud_scout": {
         "interval_minutes": 30,
         "status": "HEALTHY",
-        "last_verified": "2026-11-30T09:54:24.193Z"
+        "last_verified": "2026-12-01T10:24:23.911Z"
       },
       "ceo_brain": {
         "interval_hours": 24,
         "status": "HEALTHY",
-        "last_verified": "2026-11-30T10:08:41.433Z"
+        "last_verified": "2026-12-01T11:11:33.806Z"
       }
     }
   },
@@ -206,7 +206,7 @@
       "follow_up_due_at": "2026-12-03T10:43:00Z",
       "follow_up_staged": true,
       "follow_up_copy": "Hi Francois,\n\nThanks for connecting! Your focus on production n8n workflows and AI agents for small-business ops (scheduling, telephony, CRM, and accounting APIs) aligns directly with our core engineering stack.\n\nWe architect autonomous n8n pipelines with enterprise reliability patterns—including webhook verification, sub-workflow error routing, and live CRM synchronization. You can inspect an open-source example of our architecture here:\nhttps://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\n\nOur live workflow case studies are available at:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nRate & Availability:\n- Target Rate: $45/hr (within your $20–$55/hr budget)\n- Availability: 20–30 hrs/week; available for the weekly sync and ready to kick off with the small paid trial task immediately.\n\nGlad to hop on a quick 20-minute intro call this week—let me know what time works best.\n\nBest regards,\nMohamed Romih | MRomih Automations",
-      "heat_score": 76,
+      "heat_score": 68,
       "notes": "2026-11-28 update: LinkedIn invitation still Pending (not withdrawn). After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331544 (HTTP 200) to Francois1 with Contra 1080p demo + GitHub repo; verified in /messages/sent. Next follow-up due 2026-12-01. 2026-11-29: LinkedIn invite still Pending (4d). Inbox: 0 new messages. Next follow-up 2026-12-01. 2026-12-01 read-only check: DM #331544 still has 1 post (1 view, 0 replies from Francois1). Sent ZERO follow-ups. Next check: 2026-12-03."
     },
     {
@@ -227,7 +227,7 @@
       "follow_up_due_at": "2026-12-03T10:46:00Z",
       "follow_up_staged": true,
       "proposal_copy": "Hi kkrova,\n\nI’m Mohamed Romih, Founder and Principal Automation Architect at MRomih Automations. I read your post regarding your upcoming Gumroad store launch and your past frustrating experience with unreliable freelancers. Building bulletproof, production-grade syncs is our core specialty.\n\nTo ensure your data flows seamlessly without silent failures, we engineer resilient pipelines rather than basic triggers. For your project, we will implement:\n- Cryptographic Webhook Verification (HMAC SHA-256) so only authentic Gumroad events are processed\n- Idempotency & Duplicate Prevention using transaction IDs so records never double-write in Airtable\n- Enterprise Error-Handling Sub-Workflows with instant alerting and payload logging so zero sales slip through\n\nYou can inspect an open-source example of our n8n architecture here: https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit and view our live workflow case studies on Contra: https://contra.com/mohamed_romih_jj5w3q2x.\n\nI am submitting my proposal directly through your Airtable form and am ready to build, test, and document this pipeline cleanly before your store launch.\n\nBest regards,\nMohamed Romih | MRomih Automations",
-      "heat_score": 72,
+      "heat_score": 64,
       "duplicate_crossposts": [
         "https://community.make.com/t/airtable-automation-developer-needed/120066"
       ],
@@ -253,7 +253,11 @@
       "notes": "Thread has ~10 competitors; pinchstudio quoted $400/3 days; Guzen quoted $45-60/hr. Karen actively replied 11 mins before our inspection. No budget stated. Future scope: separate Capsule instance for membership/conferences in early 2027. 2026-11-28 read-only check: Thread open (31/31 approved posts, closes in 9d, no KarenE reply since #11); zero messages sent today. IMPORTANT: mohamed_romih's reply sits in AWAITING APPROVAL (19h) at /120682/32 alongside automated system DM 'Account temporarily on hold' (/t/account-temporarily-on-hold/120699/1) pending Make staff review. 2026-11-29 read-only check: Thread now 36 total posts (up 5). Mohamed_Romih reply still hidden/AWAITING MOD APPROVAL. Competitors Franck_R, hualei1205 also hidden. KarenE not replied since #11. Zero messages sent. Next check: 2026-12-01T14:00:00Z. 2026-12-01 terminal check: Mohamed_Romih reply approved as #64 (id:290546) at 2026-11-30T07:42:37Z. Thread hit 91+ posts; KarenE posted #85-#87 at 2026-11-30T12:20-12:59Z asking Inno & Richie for email and stating uncontacted applicants were not shortlisted. Marked CLOSED_LOST.",
       "closed_at": "2026-11-30T13:00:00Z",
       "source_post_url": "https://community.make.com/t/integration-from-wpforms-to-capsule-crm/120682/64",
-      "loss_reason": "Post #64 approved Nov 30 07:42Z after mod-hold delay; KarenE overwhelmed by 91+ replies and shortlisted Inno_Ekeh & Richie (#85-#87)."
+      "loss_reason": "Post #64 approved Nov 30 07:42Z after mod-hold delay; KarenE overwhelmed by 91+ replies and shortlisted Inno_Ekeh & Richie (#85-#87).",
+      "post_mortem_done": true,
+      "post_mortem_at": "2026-12-01T11:11:44.055Z",
+      "post_mortem_root_cause": "The deal was lost not due to pitch quality, but because Mohamed's community reply was stuck in moderator approval for 19+ hours, causing him to enter the thread late after the buyer was already overwhelmed by 91+ competing responses.",
+      "post_mortem_lesson": "On public community forums like Make.com, verify account health and avoid triggers that cause moderation holds to ensure instant pitch visibility before threads saturate with competitors."
     },
     {
       "id": "justadude_ai_browser_server_121069",
@@ -273,7 +277,7 @@
       "follow_up_staged": true,
       "experiment_id": "exp_001_audit_hook_vs_fixed_scope",
       "experiment_variant": "A",
-      "heat_score": 61,
+      "heat_score": 67,
       "proposal_copy": "What you are seeing on Amazon, X, and similar sites makes complete sense: datacenter VPS ranges (AWS, GCP, DigitalOcean, etc.) sit on known cloud ASN lists, so automated traffic from them gets flagged immediately — and stateless cloud containers also lose cookies/session state between runs.\n\nThere are two clean ways engineers wire this up reliably for an AI assistant:\n\n**(a) Managed Remote Browser Layer:** Use a hosted remote browser runtime with residential IP routing and persistent cookie/profile storage, connected to your AI assistant (or Make scenario) over an API/webhook. Best if you want high uptime with zero local hardware maintenance, at the cost of a recurring monthly proxy/browser subscription.\n\n**(b) Dedicated Local / Home-Network Node over Tailscale:** Run a dedicated browser worker on an always-on machine at your home or office (mini-PC or spare Linux/Windows box) with persistent browser profile storage and clean error/session-expiry alerts, exposed privately to your cloud AI assistant over an encrypted **Tailscale** tunnel (no port-forwarding, and traffic originates from your own residential connection). Best if you want lowest ongoing cost and full ownership of your sessions, assuming your home power/internet stay online.\n\nI can scope and build either architecture end-to-end — or, if you prefer to de-risk the design first, we can start with a fixed **$150 48-hour Architecture & Diagnostic Audit** (100% credited toward the full build) to map your AI assistant's webhook/API flow, Tailscale or managed browser topology, and persistent login/error-handling safeguards before committing to the full implementation.\n\nYou can view my automation profile and live workflow architecture examples here:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nHappy to walk through how your current AI assistant triggers tasks and recommend the cleanest setup for your sites.\n\nBest regards,\nMohamed Romih | MRomih Automations",
       "notes": "2026-12-01: Thread #121069 passed terminal gate (Hire Help cat 74, closed:false, 1 visible competitor HWORK72, explicit paid intent). Posted #5 (id:290770) at 07:30:42Z with Variant A ($150 48h Architecture & Diagnostic Audit hook) and strictly 1 URL (contra.com/mohamed_romih_jj5w3q2x). Public JSON at 07:31:27Z confirmed Discourse auto-flagged hidden:true / cooked_hidden:true / hidden_reason_id:1 at 07:30:45Z (TL0 moderation queue; shown dimmed grey in author view). Keep community.make.com untouched until staff approves; terminal JSON re-check due 2026-12-03."
     }
@@ -361,6 +365,21 @@
       "recurring_problems": "Autonomous agents stalling indefinitely during human-approval steps due to unhandled timeouts, lack of fail-closed safety patterns, and missing expiration counters.",
       "tech_stacks": "n8n, AI agents, Claude Code, Airtable, CRM, QuickBooks, Webhooks",
       "pricing_benchmarks": "$20-$55/hr or $500-$1,500+ per client project"
+    },
+    {
+      "timestamp": "2026-12-01T11:11:40.284Z",
+      "source": "external_market_study",
+      "topic": "Autonomous AI Agent Infrastructure & n8n Stateful Booking Sync",
+      "recurring_problems": "AI agents fail due to lack of secure headless email/communication infra, while n8n users struggle with database-level race conditions (double bookings), silent email retry failures, and state continuity issues.",
+      "tech_stacks": "n8n, Postgres, AI Agents, Claude Code, Telegram webhooks, Microsoft Foundry, Python, SystemVerilog",
+      "pricing_benchmarks": "$250 audit / $1,000-$3,500 workflow build / $40-$65/hr"
+    },
+    {
+      "timestamp": "2026-12-01T11:11:43.218Z",
+      "topic": "Stateful n8n Booking Bots & Postgres Exclusion Constraints",
+      "recurring_problems": "Database-level race conditions causing double-bookings, silent email retry failures, and state continuity issues during multi-step AI chat interactions.",
+      "tech_stacks": "n8n, Postgres, AI Agents, Webhooks, Telegram, Claude Code",
+      "pricing_benchmarks": "$250 audit / $1,000-$3,500 workflow build / $40-$65/hr"
     }
   ],
   "roi_calculations": [
@@ -435,6 +454,15 @@
       "build_effort_hours": 3,
       "decision": "STANDBY",
       "rationale": "High commercial demand based on client inquiries and duplicate forum posts; existing open-source lead magnet repo is operational and serves as a strong funnel anchor."
+    },
+    {
+      "timestamp": "2026-12-01T11:11:45.847Z",
+      "opportunity": "Stateful n8n Booking & CRM Sync Engine",
+      "demand_score": 96,
+      "estimated_value_usd": 2000,
+      "build_effort_hours": 6,
+      "decision": "PURSUE_OUTREACH",
+      "rationale": "High-intent community lead #332530 explicitly requests advanced Postgres-backed booking orchestration, perfectly matching our enterprise architecture stack."
     }
   ],
   "error_postmortems": [
@@ -517,6 +545,12 @@
       "synthesis": "Outbound pipeline volume remains our primary conversion bottleneck ($3,000 monthly gap with 3 proposals sent and 0 replies). Active deals (Steek Lab, ",
       "action_required": false,
       "reason": "All governance timers and deal follow-ups are staged for December 1, 2026. Zero immediate browser actions or human interventions required today."
+    },
+    {
+      "timestamp": "2026-12-01T11:11:45.847Z",
+      "synthesis": "Outbound volume remains the primary conversion bottleneck toward our $3,000/mo North Star, with 4 active proposals and zero immediate replies yet. How",
+      "action_required": true,
+      "reason": "Skill or knowledge request triggered for a new Postgres stateful booking blueprint to capture inbound intent from community lead #332530."
     }
   ],
   "learned_rules": [
@@ -532,9 +566,20 @@
     "Phone-to-brain feedback loops combined with episodic memory consolidation keep outreach compounding over time.",
     "Contra free tier hard-caps job visibility to 3 posts (all unrelated on 2026-11-29); search/filter controls require Contra Pro. Future contra_free_sweep should skip unless Pro is active or direct job URL is sourced externally.",
     "Consistent adherence to follow-up schedules paired with robust HMAC webhook security sub-workflows creates immediate trust with clients burned by previous unreliable freelancers.",
-    "Make Community TL0 accounts get auto-hidden (hidden_reason_id:1 / staff moderation queue) within seconds when replies contain any external link (even 1 Contra URL); reach Trust Level 1 or avoid external links on TL0 replies until promoted."
+    "Make Community TL0 accounts get auto-hidden (hidden_reason_id:1 / staff moderation queue) within seconds when replies contain any external link (even 1 Contra URL); reach Trust Level 1 or avoid external links on TL0 replies until promoted.",
+    "Stateful concurrency control and database-level slot locking are critical selling points for high-ticket automation clients migrating away from fragile stateless triggers. Always lead with architectural resilience."
   ],
-  "requested_upgrades": [],
+  "requested_upgrades": [
+    {
+      "id": "req_postgres_stateful_booking_slot_locki_1796123503219",
+      "category": "new_blueprint",
+      "title": "Postgres Stateful Booking & Slot-Locking Blueprint",
+      "reason": "High market demand for race-condition-safe booking bots and stateful n8n workflows requires a standardized database-locking sub-workflow template in our repository.",
+      "expected_revenue_impact": "$1,000–$3,000 in higher-ticket workflow builds by proving robust stateful concurrency control.",
+      "status": "REQUESTED",
+      "requested_at": "2026-12-01T11:11:43.219Z"
+    }
+  ],
   "last_consolidation_at": "2026-11-26T16:35:00.000Z",
   "active_experiment": {
     "id": "exp_001_audit_hook_vs_fixed_scope",
