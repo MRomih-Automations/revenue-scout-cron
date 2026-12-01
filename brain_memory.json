@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1.0",
-  "last_updated": "2026-12-01T05:36:56.232Z",
+  "last_updated": "2026-12-01T07:32:12.004Z",
   "agency": {
     "name": "MRomih Automations",
     "founder": "Mohamed Romih",
@@ -30,7 +30,7 @@
   ],
   "telegram_last_update_id": 177823494,
   "conversion_funnel": {
-    "proposals_sent": 3,
+    "proposals_sent": 4,
     "replies_received": 0,
     "calls_booked": 0,
     "deals_won": 0,
@@ -254,6 +254,28 @@
       "closed_at": "2026-11-30T13:00:00Z",
       "source_post_url": "https://community.make.com/t/integration-from-wpforms-to-capsule-crm/120682/64",
       "loss_reason": "Post #64 approved Nov 30 07:42Z after mod-hold delay; KarenE overwhelmed by 91+ replies and shortlisted Inno_Ekeh & Richie (#85-#87)."
+    },
+    {
+      "id": "justadude_ai_browser_server_121069",
+      "company": "Justadude (Personal AI Assistant)",
+      "contact_person": "Justadude",
+      "source": "Make Community Hire Help #121069",
+      "source_url": "https://community.make.com/t/how-do-i-set-up-my-own-server-so-my-ai-assistant-can-browse-without-getting-blocked/121069",
+      "source_post_url": "https://community.make.com/t/how-do-i-set-up-my-own-server-so-my-ai-assistant-can-browse-without-getting-blocked/121069/5",
+      "application_method": "make_community_thread_reply",
+      "role": "Personal Residential / Tailscale Browser Proxy Server for AI Assistant (Amazon, X)",
+      "budget": "not_stated (willing to pay)",
+      "status": "PROPOSAL_AWAITING_MOD_APPROVAL",
+      "submitted_at": "2026-12-01T07:30:42.366Z",
+      "last_touched_at": "2026-12-01T07:30:42.366Z",
+      "last_checked_at": "2026-12-01T07:31:27Z",
+      "follow_up_due_at": "2026-12-03T07:30:42Z",
+      "follow_up_staged": true,
+      "experiment_id": "exp_001_audit_hook_vs_fixed_scope",
+      "experiment_variant": "A",
+      "heat_score": 61,
+      "proposal_copy": "What you are seeing on Amazon, X, and similar sites makes complete sense: datacenter VPS ranges (AWS, GCP, DigitalOcean, etc.) sit on known cloud ASN lists, so automated traffic from them gets flagged immediately — and stateless cloud containers also lose cookies/session state between runs.\n\nThere are two clean ways engineers wire this up reliably for an AI assistant:\n\n**(a) Managed Remote Browser Layer:** Use a hosted remote browser runtime with residential IP routing and persistent cookie/profile storage, connected to your AI assistant (or Make scenario) over an API/webhook. Best if you want high uptime with zero local hardware maintenance, at the cost of a recurring monthly proxy/browser subscription.\n\n**(b) Dedicated Local / Home-Network Node over Tailscale:** Run a dedicated browser worker on an always-on machine at your home or office (mini-PC or spare Linux/Windows box) with persistent browser profile storage and clean error/session-expiry alerts, exposed privately to your cloud AI assistant over an encrypted **Tailscale** tunnel (no port-forwarding, and traffic originates from your own residential connection). Best if you want lowest ongoing cost and full ownership of your sessions, assuming your home power/internet stay online.\n\nI can scope and build either architecture end-to-end — or, if you prefer to de-risk the design first, we can start with a fixed **$150 48-hour Architecture & Diagnostic Audit** (100% credited toward the full build) to map your AI assistant's webhook/API flow, Tailscale or managed browser topology, and persistent login/error-handling safeguards before committing to the full implementation.\n\nYou can view my automation profile and live workflow architecture examples here:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nHappy to walk through how your current AI assistant triggers tasks and recommend the cleanest setup for your sites.\n\nBest regards,\nMohamed Romih | MRomih Automations",
+      "notes": "2026-12-01: Thread #121069 passed terminal gate (Hire Help cat 74, closed:false, 1 visible competitor HWORK72, explicit paid intent). Posted #5 (id:290770) at 07:30:42Z with Variant A ($150 48h Architecture & Diagnostic Audit hook) and strictly 1 URL (contra.com/mohamed_romih_jj5w3q2x). Public JSON at 07:31:27Z confirmed Discourse auto-flagged hidden:true / cooked_hidden:true / hidden_reason_id:1 at 07:30:45Z (TL0 moderation queue; shown dimmed grey in author view). Keep community.make.com untouched until staff approves; terminal JSON re-check due 2026-12-03."
     }
   ],
   "published_templates": [
@@ -509,7 +531,8 @@
     "Maintaining disciplined 48-hour follow-up cadences on pending LinkedIn connection requests and proposal forms drastically improves reply rates for technical automation architecture leads.",
     "Phone-to-brain feedback loops combined with episodic memory consolidation keep outreach compounding over time.",
     "Contra free tier hard-caps job visibility to 3 posts (all unrelated on 2026-11-29); search/filter controls require Contra Pro. Future contra_free_sweep should skip unless Pro is active or direct job URL is sourced externally.",
-    "Consistent adherence to follow-up schedules paired with robust HMAC webhook security sub-workflows creates immediate trust with clients burned by previous unreliable freelancers."
+    "Consistent adherence to follow-up schedules paired with robust HMAC webhook security sub-workflows creates immediate trust with clients burned by previous unreliable freelancers.",
+    "Make Community TL0 accounts get auto-hidden (hidden_reason_id:1 / staff moderation queue) within seconds when replies contain any external link (even 1 Contra URL); reach Trust Level 1 or avoid external links on TL0 replies until promoted."
   ],
   "requested_upgrades": [],
   "last_consolidation_at": "2026-11-26T16:35:00.000Z",
@@ -518,7 +541,7 @@
     "hypothesis": "Leading with a $150 48h Credited Diagnostic Audit converts cold prospects at a higher reply rate than pitching a direct fixed-price architecture scope upfront.",
     "variant_a": "$150 Credited Diagnostic Audit hook",
     "variant_b": "Direct fixed-price architecture scope",
-    "variant_a_sent": 0,
+    "variant_a_sent": 1,
     "variant_a_replies": 0,
     "variant_b_sent": 0,
     "variant_b_replies": 0,
