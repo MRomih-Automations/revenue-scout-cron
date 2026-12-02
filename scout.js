@@ -815,6 +815,30 @@ function hasExplicitHiringOrPayIntent(text) {
   return /\b(hiring|looking to hire|paid help|need paid|willing to pay|budget|freelancer|contractor|agency partner|seeking (?:a |an )?(?:freelancer|contractor|developer|engineer|expert|consultant|partner)|looking for (?:a |an )?(?:freelancer|contractor|developer|engineer|consultant|partner|white[- ]label))\b|\[\s*hiring\s*\]/i.test(String(text || ''));
 }
 
+function hasEmbeddedRoleSignals(text) {
+  return /\b(full[- ]?time|part[- ]?time|join our team|joining our team|3\s*[-–to]+\s*6\s*months?|6\+?\s*months?|12\s*months?|intro(?:duction)?\s+video|loom\s+(?:video\s+)?required|record\s+(?:a\s+)?(?:short\s+)?(?:loom|video)|(?:on[- ]?)?camera(?:\s+(?:interview|required|on))?|video\s+interview|webcam|weekly\s+(?:calls?|syncs?|standups?|meetings?)|daily\s+standups?|ongoing\s+retainer\s+role|retainer\s+role|embedded\s+(?:engineer|developer|role)|w-?2|salary)\b|boards\.greenhouse\.io|jobs\.lever\.co|jobs\.ashbyhq\.com|apply\.workable\.com|smartrecruiters\.com|bamboohr\.com|workdayjobs\.com/i.test(String(text || ''));
+}
+
+function hasAsyncFixedScopeSignals(text) {
+  return /\b(broken\s+(?:n8n|make|zapier|workflow|scenario|webhook)|fix(?:ing)?\s+(?:my|our|a|broken)?\s*(?:n8n|make|zapier|workflow|scenario|webhook|api)|repair\s+(?:broken\s+)?(?:n8n|make|zapier|webhook|workflow)|api\s+(?:bug|error|fix)|webhook\s+(?:bug|error|fix|repair|retry|idempoten|hmac)|one[- ]off\s+(?:integration|project|build|workflow)|flat[- ]fee|fixed[- ](?:price|scope|budget|fee)|standalone\s+(?:workflow|build|integration)|sync\s+(?:bug|error|fix)|diagnostic\s+audit|async(?:hronous)?\s+(?:deliverables?|work|only)|rate[- ]?limit|429\s+error|silent\s+fail|broken webhook)\b/i.test(String(text || ''));
+}
+
+function scoreOpportunityFit(text, opts = {}) {
+  const s = String(text || '');
+  if (hasEmbeddedRoleSignals(s)) return 35;
+  let score = typeof opts.baseScore === 'number' ? opts.baseScore : (opts.isJobsBoard ? 74 : 68);
+  if (hasAsyncFixedScopeSignals(s)) score += 14;
+  if (opts.hasCommercialSignal || hasExplicitHiringOrPayIntent(s) || /\$\s*\d{3,}/i.test(s)) score += 6;
+  return Math.min(95, Math.max(0, score));
+}
+
+function normalizeCandidateFitScore(rawScore, text) {
+  const numeric = Number(rawScore) || 0;
+  if (hasEmbeddedRoleSignals(text)) return Math.min(numeric, 35);
+  if (hasAsyncFixedScopeSignals(text)) return Math.min(95, Math.max(numeric, numeric + 5));
+  return numeric;
+}
+
 function isN8nDeveloperShowcase(text) {
   const s = String(text || '').toLowerCase();
   const showcasePattern = /\b(why i built|sharing (?:a|an|my)|i built (?:a|an|this)|built with (?:n8n|make)|open[- ]source|tutorial|check out my (?:repo|workflow|tool|scenario)|available for (?:hire|work|projects|small)|offering (?:my|custom|automation|make|n8n) services|(?:make|n8n) (?:platinum|gold|silver) partner|promote yourself)\b|\[\s*for hire\s*\]/i.test(s);
@@ -847,6 +871,7 @@ function isCommercialDiscourseTopic(t, feedKind = 'jobs', cfg = DISCOURSE_PLATFO
   ) {
     return false;
   }
+  if (hasEmbeddedRoleSignals(t.title)) return false;
   if (isN8nDeveloperShowcase(t.title)) return false;
 
   const isJobsBoard = feedKind === 'jobs' || cfg.jobsCategoryIds.has(t.category_id);
@@ -902,11 +927,12 @@ function isCommercialHnHit(hit) {
   const combined = `${storyTitle} ${rawBody}`;
   const lower = combined.toLowerCase();
 
-  // Reject [For Hire] / "Who wants to be hired?" / unpaid asks
+  // Reject [For Hire] / "Who wants to be hired?" / unpaid / embedded staff asks
   if (
     /who wants to be hired/i.test(storyTitle) ||
     /^\s*(\[?\s*for hire\s*\]?|available for hire|seeking work)\b/i.test(rawBody) ||
-    /\b(unpaid|equity only|commission only)\b/i.test(lower)
+    /\b(unpaid|equity only|commission only)\b/i.test(lower) ||
+    hasEmbeddedRoleSignals(combined)
   ) {
     return false;
   }
@@ -1013,6 +1039,10 @@ async function scanDiscourseCommunityJobs(cfg, metrics, seenTopicIds, memory, pl
       if (seenLeadIds) seenLeadIds.add(leadId);
 
       const combinedText = `${fullTopic.title || topic.title} ${textContent}`;
+      if (hasEmbeddedRoleSignals(combinedText)) {
+        console.log(`[${cfg.label}] Skipping embedded/hourly/video-interview role #${topic.id}: ${topic.title}`);
+        continue;
+      }
       if (isN8nDeveloperShowcase(combinedText)) {
         console.log(`[${cfg.label}] Skipping showcase/self-promo topic #${topic.id}: ${topic.title}`);
         continue;
@@ -1050,10 +1080,12 @@ Commercial & Technical Playbook (playbook.json, including winning_pitch_rules):
 ${playbookContext}
 
 Playbook Execution Mandates:
-1. Assign "fit_score" (0-100): Score >= 75 ONLY for legitimate paid hiring/partner opportunities, Make/Zapier bill-shock or ops-limit migrations to n8n, queue-mode scaling needs, or broken production scenarios/webhooks/CRMs. Score < 75 for hobby questions, beginner tutorials, freelancer self-promo, or low-value noise.
+1. Assign "fit_score" (0-100) under our Async Fixed-Scope Only policy:
+   - Score <= 40 (REJECT) for embedded/ongoing staff roles or live-interview processes ("full-time", "part-time", "join our team", "3-6 months", "intro video", "Loom required", "camera", "weekly calls", "ongoing retainer role", ATS career links), as well as hobby questions, tutorials, or freelancer self-promo.
+   - Boost (>= 80) standalone async fixed-scope buyer projects: broken n8n/Make/Zapier scenarios, specific API/webhook bugs, one-off integrations, flat-fee builds, Zapier/Make migrations, or $150 diagnostic audits.
 2. Classify into closest vertical key ("ecommerce_and_creators", "b2b_gtm_and_lead_triage", "smb_healthcare_and_services", or "scraping_and_data_pipelines").
 3. Apply winning_pitch_rules from playbook.json: if broken scenarios/webhooks, unreliable past freelancers, or Make/Zapier bill-shock appear, lead with our "$150 fixed (48h) Credited Diagnostic Audit" alongside the full build/migration tier!
-4. Sign proposed_copy strictly as "Mohamed Romih | MRomih Automations". Strictly forbid robotic AI self-titles ("Autonomous COO", "AI Assistant", etc.).
+4. Sign proposed_copy strictly as "Mohamed Romih | MRomih Automations". Strictly forbid robotic AI self-titles ("Autonomous COO", "AI Assistant", etc.). Do NOT propose live calls or ongoing hourly staffing — keep scope async & fixed-fee.
 5. Public proofs: https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit and https://contra.com/mohamed_romih_jj5w3q2x
 
 Output strictly valid JSON:
@@ -1064,8 +1096,8 @@ Output strictly valid JSON:
   "recommended_offer_tier": "diagnostic_audit | production_pipeline | enterprise_ai_system",
   "technical_study": "3-4 sentences breaking down client requirements, integration endpoints, and security/rate-limit considerations.",
   "workflow_architecture": "Step-by-step Make/n8n node topology (e.g. 1. Webhook trigger -> 2. Crypto HMAC validation -> 3. Idempotency check -> 4. CRM upsert -> 5. Dead-letter error trigger).",
-  "calculated_roi": "Offer tier | Estimated project value ($X USD) | Target rate ($45-$65/hr or fixed) | ROI justification",
-  "proposed_copy": "Polished, engineering-first proposal weaving vertical hooks + credited $150 Diagnostic Audit if applicable, signed 'Mohamed Romih | MRomih Automations'.",
+  "calculated_roi": "Offer tier | Estimated project value ($X USD) | Flat-fee build estimate | ROI justification",
+  "proposed_copy": "Polished, async fixed-scope engineering proposal weaving vertical hooks + credited $150 Diagnostic Audit if applicable, signed 'Mohamed Romih | MRomih Automations'.",
   "antigravity_prompt": "Run \`git pull\` first in MRomih-Automations/revenue-scout-cron and MRomih-Automations/revenue-engine, then open ${topicUrl} in Chrome and outreach cleanly..."
 }`;
 
@@ -1076,7 +1108,7 @@ Output strictly valid JSON:
           if (extracted) {
             study = {
               ...extracted,
-              fit_score: extracted.fit_score ?? (kind === 'jobs' || hasBrokenHistory || isMigrationOrQueue ? 80 : 70),
+              fit_score: extracted.fit_score ?? scoreOpportunityFit(combinedText, { isJobsBoard: kind === 'jobs' || cfg.jobsCategoryIds.has(topic.category_id), hasCommercialSignal: hasBrokenHistory || isMigrationOrQueue }),
               score_rationale: 'Extracted structured study from Gemini response.',
               matched_vertical: extracted.matched_vertical || 'b2b_gtm_and_lead_triage',
               recommended_offer_tier: extracted.recommended_offer_tier || (hasBrokenHistory ? 'diagnostic_audit' : 'production_pipeline')
@@ -1087,25 +1119,28 @@ Output strictly valid JSON:
         }
       } catch (err) {
         console.warn(`[${cfg.label}] AI study fallback:`, err.message);
-        const fallbackScore = (kind === 'jobs' || cfg.jobsCategoryIds.has(topic.category_id) || hasBrokenHistory || isMigrationOrQueue) ? 80 : 68;
+        const fallbackScore = scoreOpportunityFit(combinedText, {
+          isJobsBoard: kind === 'jobs' || cfg.jobsCategoryIds.has(topic.category_id),
+          hasCommercialSignal: hasBrokenHistory || isMigrationOrQueue
+        });
         const fallbackTier = (hasBrokenHistory || isMigrationOrQueue) ? 'diagnostic_audit' : 'production_pipeline';
         const auditPitch = (hasBrokenHistory || isMigrationOrQueue)
-          ? '\n\nIf you want zero-risk proof before committing to the full build, we can kick off with a $150 48-hour Diagnostic Audit (100% credited toward the final implementation).'
+          ? '\n\nIf you want zero-risk proof before committing to the full build, we can kick off with a $150 48-hour Diagnostic Audit (100% credited toward the final flat-fee implementation).'
           : '';
         study = {
           fit_score: fallbackScore,
-          score_rationale: 'Heuristic trigger qualification for hiring/migration/broken-webhook thread.',
+          score_rationale: 'Heuristic async fixed-scope qualification evaluating workflow repair, migration, or standalone integration signals.',
           matched_vertical: /gumroad|stripe|shopify|airtable/i.test(combinedText) ? 'ecommerce_and_creators' : 'b2b_gtm_and_lead_triage',
           recommended_offer_tier: fallbackTier,
           technical_study: `Client requires production ${cfg.platformKey === 'make' ? 'Make / n8n migration or repair' : 'n8n'} automation for: ${topic.title}. Focus on reliable HMAC verification, idempotency, and dead-letter error routing.`,
           workflow_architecture: '1. Webhook Trigger + HMAC Gate -> 2. Transaction ID Idempotency Lookup -> 3. Normalized Upsert -> 4. Enterprise Error Dead-Letter Sub-workflow.',
-          calculated_roi: `Offer Tier: ${fallbackTier} | $500–$850 fixed or $45/hr target | Zero duplicate rows & silent drops.`,
-          proposed_copy: `Hi,\n\nI reviewed your project requirements for "${topic.title}". At MRomih Automations, we build production Make & n8n pipelines (as well as zero-downtime Make-to-n8n cost migrations) with HMAC webhook gates, transaction-ID idempotency, and dead-letter error alerting so nothing fails silently.${auditPitch}\n\nYou can inspect an open-source sample of our architecture here:\nhttps://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\n\nOur portfolio and case studies:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nTarget Rate: $45/hr (or $500–$850 turnkey build).\nGlad to hop on a quick 15-minute call.\n\nBest regards,\nMohamed Romih | MRomih Automations`,
-          antigravity_prompt: `Run \`git pull\` first in MRomih-Automations/revenue-scout-cron and MRomih-Automations/revenue-engine, then open ${topicUrl} in Chrome. Submit the pre-written proposal via DM or reply cleanly. Log the outreach in AGENT_HANDOVER.md and push to origin main.`
+          calculated_roi: `Offer Tier: ${fallbackTier} | $500–$850 flat-fee fixed build | Zero duplicate rows & silent drops.`,
+          proposed_copy: `Hi,\n\nI reviewed your requirements for "${topic.title}". At MRomih Automations, we deliver async, fixed-scope Make & n8n builds (plus Make-to-n8n cost migrations) with HMAC webhook gates, transaction-ID idempotency, and dead-letter error alerting so pipelines never fail silently.${auditPitch}\n\nOpen-source architecture sample:\nhttps://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\n\nPortfolio & case studies:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nTarget Scope: $500–$850 flat-fee fixed build (or $150 48h Credited Diagnostic Audit).\nHappy to confirm your exact async deliverables and schema requirements directly in writing.\n\nBest regards,\nMohamed Romih | MRomih Automations`,
+          antigravity_prompt: `Run \`git pull\` first in MRomih-Automations/revenue-scout-cron and MRomih-Automations/revenue-engine, then open ${topicUrl} in Chrome. Submit the pre-written async fixed-scope proposal via DM or reply cleanly. Log the outreach in AGENT_HANDOVER.md and push to origin main.`
         };
       }
 
-      const fitScore = Number(study.fit_score) || 0;
+      const fitScore = normalizeCandidateFitScore(study.fit_score, combinedText);
       if (fitScore < 75) {
         console.log(`[${cfg.label}] Skipped low-fit topic #${topic.id} (score=${fitScore}/100): ${study.score_rationale || ''}`);
         continue;
@@ -1226,9 +1261,11 @@ Commercial & Technical Playbook (playbook.json):
 ${playbookContext}
 
 Mandates:
-1. Assign "fit_score" (0-100): Score >= 75 ONLY for clear freelance/contractor hiring, agency partnership requests, Zapier/Make migration needs, broken webhook/CRM projects, or AI lead/voice agent builds. Score <= 40 for "Show HN:" / "Launch HN:" developer tool, calculator, or product launches unless the text explicitly requests hiring or paid implementation help, and score < 75 for general discussions or W-2-only full-time bigtech roles.
+1. Assign "fit_score" (0-100) under Async Fixed-Scope Only policy:
+   - Score <= 40 (REJECT) for "Show HN:" / "Launch HN:" developer tool/calculator launches (unless explicitly hiring for implementation), general discussions, OR embedded/ongoing staff roles ("full-time", "part-time", "join our team", "3-6 months", "intro video", "Loom required", "camera", "weekly calls", "ongoing retainer role", ATS links).
+   - Boost (>= 80) standalone async fixed-scope buyer projects: broken n8n/Make/Zapier scenarios, API/webhook repairs, one-off integrations, Zapier/Make cost migrations, or $150 diagnostic audits.
 2. Classify into closest vertical_playbooks key and offer_ladder tier (pitch $150 48h Credited Diagnostic Audit if broken webhooks or Zapier/Make bill-shock appear).
-3. Draft tailored outreach copy & Antigravity prompt signed "Mohamed Romih | MRomih Automations". Strictly forbid robotic AI self-titles.
+3. Draft tailored async outreach copy & Antigravity prompt signed "Mohamed Romih | MRomih Automations". Strictly forbid robotic AI self-titles.
 
 Output strictly valid JSON:
 {
@@ -1239,30 +1276,34 @@ Output strictly valid JSON:
   "diagnosis": "2-3 sentences technical summary",
   "architecture_plan": "Step-by-step architecture weaving vertical reliability hooks",
   "roi_calc": "Offer tier | Estimated value | Rate recommendation",
-  "proposed_copy": "Tailored reply/outreach signed 'Mohamed Romih | MRomih Automations'.",
+  "proposed_copy": "Tailored async reply/outreach signed 'Mohamed Romih | MRomih Automations'.",
   "antigravity_prompt": "Run \`git pull\` first in MRomih-Automations/revenue-scout-cron and MRomih-Automations/revenue-engine..."
 }`;
           const rawAi = await callGemini(aiPrompt);
           study = safeJsonParse(rawAi);
           if (!study || typeof study.fit_score === 'undefined') throw new Error('Invalid JSON or missing fit_score from Gemini');
         } catch (e) {
+          const hnCombined = `${storyTitle} ${rawText}`;
           const isShowLaunch = /^\s*(?:show|launch)\s+hn\b/i.test(storyTitle);
-          const hasExplicitHiring = hasExplicitHnHiringOrBuyerIntent(`${storyTitle} ${rawText}`);
-          const strongCommercial = (!isShowLaunch || hasExplicitHiring) && /\b(freelancer|contractor|agency partner|white-label|zapier.*migrat|n8n.*hiring|who is hiring)\b/i.test(`${storyTitle} ${rawText}`);
+          const hasExplicitHiring = hasExplicitHnHiringOrBuyerIntent(hnCombined);
+          const strongCommercial = (!isShowLaunch || hasExplicitHiring) && /\b(freelancer|contractor|agency partner|white-label|zapier.*migrat|n8n.*hiring|who is hiring)\b/i.test(hnCombined);
+          const computedHnScore = (isShowLaunch && !hasExplicitHiring)
+            ? 35
+            : scoreOpportunityFit(hnCombined, { isJobsBoard: false, hasCommercialSignal: strongCommercial });
           study = {
-            fit_score: (isShowLaunch && !hasExplicitHiring) ? 35 : (strongCommercial ? 78 : 65),
-            score_rationale: 'Heuristic scoring fallback evaluating freelance/partner/migration signal strength.',
+            fit_score: computedHnScore,
+            score_rationale: 'Heuristic async fixed-scope scoring evaluating standalone build/repair/migration signal strength.',
             matched_vertical: /scrap|playwright|crawl|extract/i.test(rawText) ? 'scraping_and_data_pipelines' : 'b2b_gtm_and_lead_triage',
             recommended_offer_tier: /broken|fail|zapier|migrat/i.test(rawText) ? 'diagnostic_audit' : 'production_pipeline',
             diagnosis: `HN signal (${storyTitle || qItem.query}) by ${hit.author}.`,
             architecture_plan: 'Review thread context, apply vertical reliability architecture (HMAC gate, idempotency, dead-letter alerts), and share MRomih Automations GitHub/Contra proofs.',
-            roi_calc: '$500–$850 turnkey build or $45–$65/hr consulting ($150 credited audit option).',
-            proposed_copy: `Hi ${hit.author || 'there'},\n\nI saw your note regarding "${storyTitle || qItem.query}". At MRomih Automations, I build resilient n8n workflows (HMAC verification, idempotent upserts, and dead-letter error handling) as well as zero-markup Zapier/Make migrations.\n\nGitHub architecture: https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\nPortfolio: https://contra.com/mohamed_romih_jj5w3q2x\n\nBest regards,\nMohamed Romih | MRomih Automations`,
+            roi_calc: '$500–$850 flat-fee build ($150 48h credited audit option).',
+            proposed_copy: `Hi ${hit.author || 'there'},\n\nI saw your note regarding "${storyTitle || qItem.query}". At MRomih Automations, I build async fixed-scope n8n workflows (HMAC verification, idempotent upserts, and dead-letter error handling) and zero-markup Zapier/Make migrations.\n\nGitHub architecture: https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\nPortfolio: https://contra.com/mohamed_romih_jj5w3q2x\n\nBest regards,\nMohamed Romih | MRomih Automations`,
             antigravity_prompt: `Run \`git pull\` first in MRomih-Automations/revenue-scout-cron and MRomih-Automations/revenue-engine, then review HN thread at ${hnUrl} and outreach as Mohamed Romih | MRomih Automations.`
           };
         }
 
-        const fitScore = Number(study.fit_score) || 0;
+        const fitScore = normalizeCandidateFitScore(study.fit_score, `${storyTitle} ${rawText}`);
         if (fitScore < 75) {
           console.log(`[HackerNews] Skipped low-fit hit ${hit.objectID} (score=${fitScore}/100): ${study.score_rationale || ''}`);
           continue;
@@ -1360,8 +1401,11 @@ function isQualifiedRedditPost(postData, subreddit) {
     return false;
   }
 
-  // Exclude unpaid / commission / equity traps
+  // Exclude unpaid / commission / equity traps and embedded/hourly/video-interview staff roles
   if (/\b(unpaid|commission-only|commission only|equity only|equity-only|revshare|revenue share|for free|volunteer)\b/i.test(combined)) {
+    return false;
+  }
+  if (hasEmbeddedRoleSignals(combined)) {
     return false;
   }
 
@@ -1461,10 +1505,12 @@ Commercial & Technical Playbook (playbook.json):
 ${playbookContext}
 
 Scoring & Drafting Mandates:
-1. Score this opportunity 0 to 100 ("fit_score") based on budget legitimacy (>= $100 or $25+/hr), hiring urgency, technical alignment with n8n/Make/Zapier/webhooks/AI agents/CRMs/scraping, and clear commercial value. Score < 75 for vague ideas, micro-tasks, or unclear unpaid asks.
+1. Score 0 to 100 ("fit_score") under Async Fixed-Scope Only policy:
+   - Score <= 40 (REJECT) for embedded/ongoing staff roles or live-interview asks ("full-time", "part-time", "join our team", "3-6 months", "intro video", "Loom required", "camera", "weekly calls", "ongoing retainer role", ATS links), vague ideas, micro-tasks (<$100), or unpaid asks.
+   - Boost (>= 80) standalone async fixed-scope buyer projects: broken n8n/Make/Zapier scenarios, specific API/webhook bugs, one-off integrations, flat-fee builds, scraping pipelines, or $150 diagnostic audits.
 2. Classify into closest vertical_playbooks key ("ecommerce_and_creators", "b2b_gtm_and_lead_triage", "smb_healthcare_and_services", or "scraping_and_data_pipelines").
-3. Select the highest-converting offer_ladder tier ("diagnostic_audit", "production_pipeline", or "enterprise_ai_system"). If broken workflows or unreliable freelancers are mentioned, pitch the $150 48h Credited Diagnostic Audit alongside the build.
-4. Sign proposed_copy strictly as "Mohamed Romih | MRomih Automations". Strictly forbid robotic AI self-titles.
+3. Select the highest-converting offer_ladder tier ("diagnostic_audit", "production_pipeline", or "enterprise_ai_system"). If broken workflows or unreliable freelancers are mentioned, pitch the $150 48h Credited Diagnostic Audit alongside the flat-fee build.
+4. Sign proposed_copy strictly as "Mohamed Romih | MRomih Automations". Strictly forbid robotic AI self-titles and avoid pitching live calls/hourly employment — keep scope async & fixed-fee.
 
 Output strictly valid JSON:
 {
@@ -1474,8 +1520,8 @@ Output strictly valid JSON:
   "recommended_offer_tier": "diagnostic_audit | production_pipeline | enterprise_ai_system",
   "technical_study": "2-3 sentences technical breakdown",
   "workflow_architecture": "Step-by-step n8n or scraper pipeline plan",
-  "calculated_roi": "Offer tier | Estimated value | Rate recommendation",
-  "proposed_copy": "Tailored Reddit DM/comment response weaving playbook hooks, GitHub/Contra proofs, signed 'Mohamed Romih | MRomih Automations'.",
+  "calculated_roi": "Offer tier | Estimated flat-fee value",
+  "proposed_copy": "Tailored async Reddit DM/comment response weaving playbook hooks, GitHub/Contra proofs, signed 'Mohamed Romih | MRomih Automations'.",
   "antigravity_prompt": "Run \`git pull\` first in MRomih-Automations/revenue-scout-cron and MRomih-Automations/revenue-engine..."
 }`;
           const rawAi = await callGemini(aiPrompt);
@@ -1485,21 +1531,22 @@ Output strictly valid JSON:
           }
         } catch (err) {
           console.warn(`[Reddit r/${subreddit}] AI scorer fallback (${post.id}):`, err.message);
-          const hasExplicitHighSignal = /(\[\s*hiring\s*\]|n8n|make\.com|zapier|webhook|crm|airtable|hubspot|budget|\$\d{3,})/i.test(`${post.title} ${postBody}`);
+          const redditCombined = `${post.title} ${postBody}`;
+          const hasExplicitHighSignal = /(\[\s*hiring\s*\]|n8n|make\.com|zapier|webhook|crm|airtable|hubspot|budget|\$\d{3,})/i.test(redditCombined);
           study = {
-            fit_score: hasExplicitHighSignal ? 78 : 65,
-            score_rationale: 'Heuristic qualification fallback evaluating hiring tags, automation keywords, and budget cues.',
+            fit_score: scoreOpportunityFit(redditCombined, { isJobsBoard: false, hasCommercialSignal: hasExplicitHighSignal }),
+            score_rationale: 'Heuristic async fixed-scope fallback evaluating hiring tags, repair/integration keywords, and budget cues.',
             matched_vertical: /gumroad|stripe|shopify|airtable/i.test(postBody) ? 'ecommerce_and_creators' : (/scrap|playwright/i.test(postBody) ? 'scraping_and_data_pipelines' : 'b2b_gtm_and_lead_triage'),
             recommended_offer_tier: /broken|fail|fix|unreliable/i.test(postBody) ? 'diagnostic_audit' : 'production_pipeline',
             technical_study: `Reddit opportunity on r/${subreddit}: ${post.title}. Requires production webhook/CRM or AI agent reliability.`,
             workflow_architecture: '1. Webhook Security Gate (HMAC) -> 2. Idempotency Lookup -> 3. Normalized Upsert / AI Triage -> 4. Error Dead-Letter Alerting.',
-            calculated_roi: 'Target $500–$850 turnkey build or $45–$65/hr ($150 credited audit option).',
-            proposed_copy: `Hi,\n\nI saw your post regarding "${post.title}". At MRomih Automations, I architect production n8n, Make, and AI agent pipelines with HMAC webhook verification, idempotency deduplication, and dead-letter error routing so automations never fail silently.\n\nInspect our open-source architecture: https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\nCase studies: https://contra.com/mohamed_romih_jj5w3q2x\n\nHappy to jump on a quick call or run a $150 48-hour diagnostic audit (100% credited toward the build).\n\nBest regards,\nMohamed Romih | MRomih Automations`,
+            calculated_roi: 'Target $500–$850 fixed build ($150 48h credited diagnostic audit option).',
+            proposed_copy: `Hi,\n\nI saw your post regarding "${post.title}". At MRomih Automations, I build async fixed-scope n8n, Make, and AI agent pipelines with HMAC webhook verification, idempotency deduplication, and dead-letter error routing so automations never fail silently.\n\nOpen-source architecture: https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit\nCase studies: https://contra.com/mohamed_romih_jj5w3q2x\n\nHappy to confirm exact flat-fee deliverables async right here or start with a $150 48-hour diagnostic audit (100% credited toward the build).\n\nBest regards,\nMohamed Romih | MRomih Automations`,
             antigravity_prompt: `Run \`git pull\` first in MRomih-Automations/revenue-scout-cron and MRomih-Automations/revenue-engine, then open ${postUrl} in Chrome and outreach to u/${authorName} using the tailored proposal above.`
           };
         }
 
-        const fitScore = Number(study.fit_score) || 0;
+        const fitScore = normalizeCandidateFitScore(study.fit_score, `${post.title} ${postBody}`);
         if (fitScore < 75) {
           console.log(`[Reddit r/${subreddit}] Skipped low-fit post ${post.id} (score=${fitScore}/100): ${study.score_rationale || ''}`);
           continue;
@@ -1579,6 +1626,11 @@ async function run() {
     const mockMakeHireHelp = isCommercialMakeTopic({ id: 120066, category_id: 74, title: 'Airtable Automation Developer Needed' }, 'jobs');
     const mockMakeOfferHelp = isCommercialMakeTopic({ id: 101972, category_id: 75, title: 'Make Platinum Partner | Help with Complex Make Scenarios' }, 'latest');
     const mockMakeToN8nMigration = isCommercialMakeTopic({ id: 999006, category_id: 66, title: 'Make.com operations cost too expensive - migrating scenarios to n8n' }, 'latest');
+    const mockEmbeddedRoleScore = scoreOpportunityFit('AI Automation Engineer 3-6 months, intro video required, weekly calls with our team', { isJobsBoard: true, hasCommercialSignal: true });
+    const mockAsyncRepairScore = scoreOpportunityFit('Need broken n8n HubSpot webhook repaired ($500 fixed-price, one-off async build)', { isJobsBoard: true, hasCommercialSignal: true });
+    const mockDiscourseEmbedded = isCommercialDiscourseTopic({ id: 999007, title: 'Hiring AI Automation Engineer (3-6 months, intro video required)' }, 'jobs');
+    const mockHnEmbedded = isCommercialHnHit({ objectID: 'hn6', story_title: 'Ask HN: Who is hiring?', comment_text: 'Full-time n8n engineer to join our team, apply via boards.greenhouse.io/acme' });
+    const mockRedditEmbedded = isQualifiedRedditPost({ id: 'r4', title: '[Hiring] Part-time Zapier engineer ($30/hr, weekly calls, Loom required)', selftext: 'Join our team for ongoing retainer role.' }, 'forhire');
     const oauthDryFallback = (!REDDIT_CLIENT_ID || !REDDIT_CLIENT_SECRET) ? (await getRedditOAuthToken() === null) : true;
 
     if (
@@ -1586,10 +1638,12 @@ async function run() {
       !mockHnWhoIsHiring || mockHnWantHired || mockHnShowCalc || mockHnShowComment || !mockHnShowHiring ||
       !mockN8nMigration || mockN8nBasic ||
       mockN8nShowcase1 || mockN8nShowcase2 || !mockN8nBodyShowcase || !mockN8nShowcaseHiringOverride ||
-      !mockMakeHireHelp || mockMakeOfferHelp || !mockMakeToN8nMigration || !oauthDryFallback
+      !mockMakeHireHelp || mockMakeOfferHelp || !mockMakeToN8nMigration ||
+      mockEmbeddedRoleScore > 40 || mockAsyncRepairScore < 75 ||
+      mockDiscourseEmbedded || mockHnEmbedded || mockRedditEmbedded || !oauthDryFallback
     ) {
       throw new Error(
-        `Scout pre-filter self-check failed: hiring=${mockHiring}, f4h=${mockFreelanceForHire}, rMake=${mockRedditMake}, forHire=${mockForHire}, micro=${mockMicro}, hnHiring=${mockHnWhoIsHiring}, hnWantHired=${mockHnWantHired}, hnShowCalc=${mockHnShowCalc}, hnShowComment=${mockHnShowComment}, hnShowHiring=${mockHnShowHiring}, n8nMig=${mockN8nMigration}, n8nBasic=${mockN8nBasic}, show1=${mockN8nShowcase1}, show2=${mockN8nShowcase2}, bodyShow=${mockN8nBodyShowcase}, showHire=${mockN8nShowcaseHiringOverride}, makeHire=${mockMakeHireHelp}, makeOffer=${mockMakeOfferHelp}, makeMig=${mockMakeToN8nMigration}, oauthDry=${oauthDryFallback}`
+        `Scout pre-filter self-check failed: hiring=${mockHiring}, f4h=${mockFreelanceForHire}, rMake=${mockRedditMake}, forHire=${mockForHire}, micro=${mockMicro}, hnHiring=${mockHnWhoIsHiring}, hnWantHired=${mockHnWantHired}, hnShowCalc=${mockHnShowCalc}, hnShowComment=${mockHnShowComment}, hnShowHiring=${mockHnShowHiring}, n8nMig=${mockN8nMigration}, n8nBasic=${mockN8nBasic}, show1=${mockN8nShowcase1}, show2=${mockN8nShowcase2}, bodyShow=${mockN8nBodyShowcase}, showHire=${mockN8nShowcaseHiringOverride}, makeHire=${mockMakeHireHelp}, makeOffer=${mockMakeOfferHelp}, makeMig=${mockMakeToN8nMigration}, embScore=${mockEmbeddedRoleScore}, asyncScore=${mockAsyncRepairScore}, discEmb=${mockDiscourseEmbedded}, hnEmb=${mockHnEmbedded}, redEmb=${mockRedditEmbedded}, oauthDry=${oauthDryFallback}`
       );
     }
 

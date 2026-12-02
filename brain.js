@@ -650,7 +650,7 @@ function evaluateGovernanceSchedules(memory, repoTemplates = []) {
     }
   }
 
-  const repoTemplateCount = repoTemplates.length;
+  const repoTemplateCount = Math.max(repoTemplates.length, (memory.published_templates || []).length);
   const leadMagnetSched = schedules.github_lead_magnet_expansion;
   const leadMagnetSchedDue = leadMagnetSched
     ? (now >= new Date(new Date(leadMagnetSched.last_checked || 0).getTime() + (leadMagnetSched.interval_days || 7) * 24 * 60 * 60 * 1000))
@@ -673,12 +673,15 @@ function evaluateGovernanceSchedules(memory, repoTemplates = []) {
   const distillSignalCount = newResearchSinceDistill + funnelSignals;
   const knowledgeDistillationDue = distillSchedDue && distillSignalCount >= 3;
 
-  const CLOSED_STATUSES = ['WON_PAID', 'CLOSED_LOST', 'CLIENT_REPLIED'];
+  const isClosedOrRepliedDeal = status => {
+    const s = String(status || '').trim().toUpperCase();
+    return s.startsWith('WON') || s.startsWith('CLOSED') || s === 'LOST' || s === 'CLIENT_REPLIED';
+  };
   const dueDeals = [];
   const upcomingDeals = [];
   const activeDeals = memory.active_deal_pipeline || [];
   for (const deal of activeDeals) {
-    if (deal.follow_up_due_at && !CLOSED_STATUSES.includes(deal.status)) {
+    if (deal.follow_up_due_at && !isClosedOrRepliedDeal(deal.status)) {
       const dueAt = new Date(deal.follow_up_due_at);
       if (now >= dueAt) {
         dueDeals.push({
@@ -1138,16 +1141,22 @@ function hasSpamOrLowBudgetTerms(text) {
     /Autonomous Chief Operating Officer|Autonomous COO|\bAI Assistant\b/i.test(String(text));
 }
 
+function hasEmbeddedRoleQueryTerms(text) {
+  if (!text) return false;
+  return /\b(full[- ]?time|part[- ]?time|join our team|3[-–to ]+6 months?|intro video|loom required|camera|weekly calls|weekly sync|ongoing retainer role|retainer role|hiring engineer|w-?2|salary|greenhouse|lever\.co|workable)\b/i.test(String(text));
+}
+
 async function runTargetingQACritic(candidateUpdate, playbook) {
   const queries = Array.isArray(candidateUpdate?.new_queries) ? candidateUpdate.new_queries : [];
   const rules = Array.isArray(candidateUpdate?.updated_winning_pitch_rules) ? candidateUpdate.updated_winning_pitch_rules : [];
-  const combinedCheckText = [...queries.map(q => q.query || ''), ...rules].join(' ');
-  if (hasSpamOrLowBudgetTerms(combinedCheckText)) {
+  const combinedQueryText = queries.map(q => q.query || '').join(' ');
+  const combinedCheckText = [combinedQueryText, ...rules].join(' ');
+  if (hasSpamOrLowBudgetTerms(combinedCheckText) || hasEmbeddedRoleQueryTerms(combinedQueryText)) {
     return {
       score: 4,
       approved: false,
-      critique: 'Rejected candidate queries or pitch rules containing spam, low-budget traps, or robotic AI self-titles.',
-      feedback: 'Remove low-budget, unpaid, or non-founder phrases.'
+      critique: 'Rejected candidate queries or pitch rules containing spam, low-budget traps, embedded/hourly job-board roles, or robotic AI self-titles.',
+      feedback: 'Target async fixed-scope problems (broken webhooks, API/CRM fixes, migrations, standalone builds); remove embedded staffing or spam phrases.'
     };
   }
 
@@ -1161,8 +1170,8 @@ Candidate Evolution Update:
 ${JSON.stringify(candidateUpdate, null, 2)}
 
 Review Criteria (Score >= 9 required to PASS):
-1. Commercial Precision (1-10): Do proposed queries specifically target agency partnerships, Zapier/Make bill-shock migrations, n8n queue mode, broken webhooks, or AI triage/voice agents?
-2. Zero Spam / High-Ticket Discipline (1-10): Strictly zero unpaid, "[For Hire]", low-budget ($5-$25), or generic noise terms?
+1. Async Fixed-Scope Precision (1-10): Do proposed queries specifically target standalone async fixed-scope problems (broken n8n/Make/Zapier scenarios, API/webhook bugs, Zapier/Make bill-shock migrations, queue-mode bottlenecks, CRM/data syncs, one-off scraping/AI builds, $150 diagnostic audits)?
+2. Zero Embedded Roles & Spam Discipline (1-10): Strictly ZERO job-board / embedded hiring / recurring-call staffing queries ("full-time", "part-time", "join our team", "3-6 months", "intro video", "camera", "weekly calls", "ongoing retainer role", ATS forms), and zero unpaid/"[For Hire]"/low-budget ($5-$25) noise?
 3. Identity Hygiene (1-10): Strictly signed/aligned with "Mohamed Romih | MRomih Automations", zero robotic AI self-titles?
 
 Output strictly valid JSON:
@@ -1177,7 +1186,7 @@ Output strictly valid JSON:
     const raw = await callGemini(prompt);
     const parsed = safeJsonParse(raw);
     if (parsed && typeof parsed.score !== 'undefined') {
-      if (hasSpamOrLowBudgetTerms(combinedCheckText)) {
+      if (hasSpamOrLowBudgetTerms(combinedCheckText) || hasEmbeddedRoleQueryTerms(combinedQueryText)) {
         return { ...parsed, score: Math.min(Number(parsed.score) || 0, 5), approved: false };
       }
       return parsed;
@@ -1187,7 +1196,7 @@ Output strictly valid JSON:
     console.warn('[Targeting QA] Fallback scoring:', err.message);
     const queriesValid = queries.length <= 2 && queries.every(q => q && typeof q.query === 'string' && q.query.trim().length >= 5);
     const rulesValid = rules.every(r => typeof r === 'string' && r.trim().length >= 10);
-    const pass = queriesValid && rulesValid && !hasSpamOrLowBudgetTerms(combinedCheckText);
+    const pass = queriesValid && rulesValid && !hasSpamOrLowBudgetTerms(combinedCheckText) && !hasEmbeddedRoleQueryTerms(combinedQueryText);
     return {
       score: pass ? 9 : 6,
       approved: pass,
@@ -1508,7 +1517,8 @@ Pruned Dead Queries (zero_hit_runs >= 5, qualified_leads === 0): ${JSON.stringif
 Current Winning Pitch Rules: ${JSON.stringify(playbook.winning_pitch_rules, null, 2)}
 
 Mandates:
-- Propose AT MOST 2 sharp replacement queries if dead queries were pruned OR if kept queries < 5 (targeting agency partners, Zapier/Make bill-shock migrations, n8n queue mode, broken webhooks, or AI/voice triage). Return [] if existing queries are already sharp and full.
+- Operating Policy: ASYNC FIXED-SCOPE ONLY. Propose AT MOST 2 sharp replacement queries if dead queries were pruned OR if kept queries < 5, strictly targeting standalone async fixed-scope buyer problems (broken n8n/Make/Zapier workflows, webhook/API bugs, one-off CRM/data integrations, Zapier/Make cost migrations, Postgres slot locking, scraping pipelines, $150 diagnostic audits). Return [] if existing queries are already sharp and full.
+- Strictly FORBID job-board / embedded hiring / live-call staffing queries (never target "full-time", "part-time", "join our team", "3-6 months", "intro video", "Loom required", "camera", "weekly calls", "ongoing retainer role", or ATS forms).
 - Zero spam, zero "[For Hire]", zero free/unpaid/low-budget ($5-$25) terms.
 - Optionally refine winning_pitch_rules (or return null if unchanged) aligned strictly with "Mohamed Romih | MRomih Automations".
 - Return sharp executive CEO advice fields.
@@ -1531,7 +1541,7 @@ Output strictly valid JSON:
 
         const existingLower = new Set(keptQueries.map(q => String(q.query).toLowerCase().trim()));
         const candidateNewQueries = (Array.isArray(parsed.new_queries) ? parsed.new_queries : [])
-          .filter(q => q && typeof q.query === 'string' && q.query.trim().length >= 5 && !existingLower.has(q.query.toLowerCase().trim()) && !hasSpamOrLowBudgetTerms(q.query))
+          .filter(q => q && typeof q.query === 'string' && q.query.trim().length >= 5 && !existingLower.has(q.query.toLowerCase().trim()) && !hasSpamOrLowBudgetTerms(q.query) && !hasEmbeddedRoleQueryTerms(q.query))
           .slice(0, 2)
           .map(q => ({
             query: q.query.trim(),
@@ -1589,7 +1599,7 @@ Output strictly valid JSON:
       console.warn('[Targeting Evolution] Fallback evaluation:', err.message);
       if (prunedQueries.length > 0) {
         const fallbackCandidates = [
-          { query: 'n8n workflow automation freelancer OR consultant', target_source: 'all', vertical_hint: 'b2b_gtm_and_lead_triage', hits: 0, qualified_leads: 0, zero_hit_runs: 0 }
+          { query: 'broken n8n webhook OR "make.com" scenario error fix', target_source: 'all', vertical_hint: 'b2b_gtm_and_lead_triage', hits: 0, qualified_leads: 0, zero_hit_runs: 0 }
         ].filter(c => !keptQueries.some(k => k.query.toLowerCase() === c.query.toLowerCase()));
         if (fallbackCandidates.length > 0) {
           qaResult = await runTargetingQACritic({ pruned_queries: prunedQueries.map(q => q.query), new_queries: fallbackCandidates, updated_winning_pitch_rules: playbook.winning_pitch_rules }, playbook);
@@ -1821,7 +1831,7 @@ function estimateDealValueUsd(deal) {
 
 function scoreDealMomentum(memory) {
   const pipeline = Array.isArray(memory?.active_deal_pipeline) ? memory.active_deal_pipeline : [];
-  const CLOSED_RE = /^(won|won_paid|closed_lost|lost)$/i;
+  const CLOSED_RE = /^(won|closed|lost)/i;
   const nowMs = Date.now();
   const ranked = [];
 
@@ -2068,7 +2078,7 @@ async function runDealPostMortems(memory, playbook) {
 
     const status = String(deal.status || '');
     const isWon = /^won/i.test(status);
-    const isLost = /^(lost|closed_lost)/i.test(status);
+    const isLost = /^(lost|closed)/i.test(status);
     const refTs = deal.last_phone_update || deal.last_touched_at || deal.submitted_at || deal.invitation_sent_at || deal.created_at;
     let noReplyDays = typeof deal.no_reply_days === 'number' ? deal.no_reply_days : 0;
     if (typeof deal.no_reply_days !== 'number' && refTs) {
