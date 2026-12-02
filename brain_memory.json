@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1.0",
-  "last_updated": "2026-12-02T10:24:23.609Z",
+  "last_updated": "2026-12-02T11:06:27.803Z",
   "agency": {
     "name": "MRomih Automations",
     "founder": "Mohamed Romih",
@@ -69,7 +69,7 @@
     "brain_hours": 24,
     "scout_stall_threshold_hours": 3,
     "overall_status": "HEALTHY",
-    "last_verified_healthy_at": "2026-12-01T11:11:33.806Z",
+    "last_verified_healthy_at": "2026-12-02T11:06:11.829Z",
     "components": {
       "gmail_spectator": {
         "interval_minutes": 5,
@@ -79,12 +79,12 @@
       "cloud_scout": {
         "interval_minutes": 30,
         "status": "HEALTHY",
-        "last_verified": "2026-12-01T10:24:23.911Z"
+        "last_verified": "2026-12-02T10:54:47.417Z"
       },
       "ceo_brain": {
         "interval_hours": 24,
         "status": "HEALTHY",
-        "last_verified": "2026-12-01T11:11:33.806Z"
+        "last_verified": "2026-12-02T11:06:11.829Z"
       }
     }
   },
@@ -302,7 +302,7 @@
       "follow_up_staged": true,
       "experiment_id": "exp_001_audit_hook_vs_fixed_scope",
       "experiment_variant": "A",
-      "heat_score": 67,
+      "heat_score": 61,
       "proposal_copy": "What you are seeing on Amazon, X, and similar sites makes complete sense: datacenter VPS ranges (AWS, GCP, DigitalOcean, etc.) sit on known cloud ASN lists, so automated traffic from them gets flagged immediately — and stateless cloud containers also lose cookies/session state between runs.\n\nThere are two clean ways engineers wire this up reliably for an AI assistant:\n\n**(a) Managed Remote Browser Layer:** Use a hosted remote browser runtime with residential IP routing and persistent cookie/profile storage, connected to your AI assistant (or Make scenario) over an API/webhook. Best if you want high uptime with zero local hardware maintenance, at the cost of a recurring monthly proxy/browser subscription.\n\n**(b) Dedicated Local / Home-Network Node over Tailscale:** Run a dedicated browser worker on an always-on machine at your home or office (mini-PC or spare Linux/Windows box) with persistent browser profile storage and clean error/session-expiry alerts, exposed privately to your cloud AI assistant over an encrypted **Tailscale** tunnel (no port-forwarding, and traffic originates from your own residential connection). Best if you want lowest ongoing cost and full ownership of your sessions, assuming your home power/internet stay online.\n\nI can scope and build either architecture end-to-end — or, if you prefer to de-risk the design first, we can start with a fixed **$150 48-hour Architecture & Diagnostic Audit** (100% credited toward the full build) to map your AI assistant's webhook/API flow, Tailscale or managed browser topology, and persistent login/error-handling safeguards before committing to the full implementation.\n\nYou can view my automation profile and live workflow architecture examples here:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nHappy to walk through how your current AI assistant triggers tasks and recommend the cleanest setup for your sites.\n\nBest regards,\nMohamed Romih | MRomih Automations",
       "notes": "2026-12-01: Thread #121069 passed terminal gate (Hire Help cat 74, closed:false, 1 visible competitor HWORK72, explicit paid intent). Posted #5 (id:290770) at 07:30:42Z with Variant A ($150 48h Architecture & Diagnostic Audit hook) and strictly 1 URL (contra.com/mohamed_romih_jj5w3q2x). Public JSON at 07:31:27Z confirmed Discourse auto-flagged hidden:true / cooked_hidden:true / hidden_reason_id:1 at 07:30:45Z (TL0 moderation queue; shown dimmed grey in author view). Keep community.make.com untouched until staff approves; terminal JSON re-check due 2026-12-03. 2026-12-02 terminal check: Post #5 (id:290770) APPROVED live by Make staff (hidden:false); summary.json records 1 click on Contra URL. Thread at 12 posts, closed:false, 0 @Justadude replies yet. Re-check due 2026-12-03."
     }
@@ -439,6 +439,14 @@
       "recurring_problems": "Database-level race conditions causing double-bookings, silent email retry failures, and state continuity issues during multi-step AI chat interactions.",
       "tech_stacks": "n8n, Postgres, AI Agents, Webhooks, Telegram, Claude Code",
       "pricing_benchmarks": "$250 audit / $1,000-$3,500 workflow build / $40-$65/hr"
+    },
+    {
+      "timestamp": "2026-12-02T11:06:17.584Z",
+      "source": "external_market_study",
+      "topic": "Stateful n8n Booking Bots & Production Webhook Reliability",
+      "recurring_problems": "Businesses struggling with double-bookings, webhook response duplication, and managing multi-step chat interactions without database-level time-slot locking or state continuity.",
+      "tech_stacks": "n8n, PostgreSQL, Telegram webhooks, Redis, Node.js",
+      "pricing_benchmarks": "$200 audit / $750-$2,000+ per workflow / $45-$55/hr"
     }
   ],
   "roi_calculations": [
@@ -516,6 +524,15 @@
     },
     {
       "timestamp": "2026-12-01T11:11:45.847Z",
+      "opportunity": "Stateful n8n Booking & CRM Sync Engine",
+      "demand_score": 96,
+      "estimated_value_usd": 2000,
+      "build_effort_hours": 6,
+      "decision": "PURSUE_OUTREACH",
+      "rationale": "High-intent community lead #332530 explicitly requests advanced Postgres-backed booking orchestration, perfectly matching our enterprise architecture stack."
+    },
+    {
+      "timestamp": "2026-12-02T11:06:19.693Z",
       "opportunity": "Stateful n8n Booking & CRM Sync Engine",
       "demand_score": 96,
       "estimated_value_usd": 2000,
@@ -610,6 +627,12 @@
       "synthesis": "Outbound volume remains the primary conversion bottleneck toward our $3,000/mo North Star, with 4 active proposals and zero immediate replies yet. How",
       "action_required": true,
       "reason": "Skill or knowledge request triggered for a new Postgres stateful booking blueprint to capture inbound intent from community lead #332530."
+    },
+    {
+      "timestamp": "2026-12-02T11:06:19.693Z",
+      "synthesis": "Live community intelligence highlights surging commercial demand for stateful n8n booking and CRM sync architectures, led by high-intent leads like n8",
+      "action_required": false,
+      "reason": "Zero human intervention required. All governance schedules, lead magnets, and active deal follow-ups are within normal baselines and operational parameters."
     }
   ],
   "learned_rules": [
@@ -626,7 +649,8 @@
     "Contra free tier hard-caps job visibility to 3 posts (all unrelated on 2026-11-29); search/filter controls require Contra Pro. Future contra_free_sweep should skip unless Pro is active or direct job URL is sourced externally.",
     "Consistent adherence to follow-up schedules paired with robust HMAC webhook security sub-workflows creates immediate trust with clients burned by previous unreliable freelancers.",
     "Stateful concurrency control and database-level slot locking are critical selling points for high-ticket automation clients migrating away from fragile stateless triggers. Always lead with architectural resilience.",
-    "Make Community (mohamed_romih) promoted to Trust Level 1 on 2026-12-02 (9 topics, 102 posts, 2895s read, Explorer badge); TL0 auto-hide link warning is lifted — still keep replies concise with <= 2 relevant proof links."
+    "Make Community (mohamed_romih) promoted to Trust Level 1 on 2026-12-02 (9 topics, 102 posts, 2895s read, Explorer badge); TL0 auto-hide link warning is lifted — still keep replies concise with <= 2 relevant proof links.",
+    "Database-level exclusion constraints and idempotent transaction keys are non-negotiable for production booking bots; positioning these security guarantees converts high-ticket technical buyers."
   ],
   "requested_upgrades": [
     {
