@@ -13,7 +13,8 @@
     "n8n_332111",
     "n8n_332530",
     "make_121069",
-    "hn_50725050"
+    "hn_50725050",
+    "algora_Thinkmill/keystatic_340"
   ],
   "seen_n8n_topics": [
     329187,
@@ -25,50 +26,50 @@
     332530
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-02T08:08:11.916Z",
-  "heartbeat_unix": 1796198891916,
+  "last_run_timestamp": "2026-12-02T09:29:23.843Z",
+  "heartbeat_unix": 1796203763843,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
-  "issues_scanned": 198,
-  "qualified_bounties_found": 0,
-  "last_bounty_title": "Make Community #121069: How do I set up my own server so...",
-  "hn_scanned_hits": 48,
+  "issues_scanned": 197,
+  "qualified_bounties_found": 1,
+  "last_bounty_title": "Thinkmill/keystatic #340 ($100 Algora)",
+  "hn_scanned_hits": 47,
   "reddit_scanned_posts": 0,
   "query_stats": {
     "\"n8n\" OR \"Make\" automation agency partner": {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 6,
       "qualified_leads": 4,
-      "zero_hit_runs": 105,
-      "last_run_at": "2026-12-02T08:08:11.916Z"
+      "zero_hit_runs": 106,
+      "last_run_at": "2026-12-02T09:29:23.842Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 132,
-      "last_run_at": "2026-12-02T08:08:11.916Z"
+      "zero_hit_runs": 133,
+      "last_run_at": "2026-12-02T09:29:23.842Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 96,
-      "last_run_at": "2026-12-02T08:08:11.916Z"
+      "zero_hit_runs": 97,
+      "last_run_at": "2026-12-02T09:29:23.842Z"
     },
     "n8n architecture review production webhook scaling": {
       "query": "n8n architecture review production webhook scaling",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 20,
-      "last_run_at": "2026-12-02T08:08:11.916Z"
+      "zero_hit_runs": 21,
+      "last_run_at": "2026-12-02T09:29:23.842Z"
     },
     "postgresql locking queue mode n8n bottleneck": {
       "query": "postgresql locking queue mode n8n bottleneck",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 20,
-      "last_run_at": "2026-12-02T08:08:11.916Z"
+      "zero_hit_runs": 21,
+      "last_run_at": "2026-12-02T09:29:23.842Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-01T11:11:50.144Z",
