@@ -9,7 +9,7 @@
       "vertical_hint": "b2b_gtm_and_lead_triage",
       "hits": 6,
       "qualified_leads": 4,
-      "zero_hit_runs": 85
+      "zero_hit_runs": 107
     },
     {
       "query": "zapier OR make migration n8n",
@@ -17,7 +17,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 112
+      "zero_hit_runs": 134
     },
     {
       "query": "n8n self-hosted queue mode webhook",
@@ -25,18 +25,18 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 76
+      "zero_hit_runs": 98
     },
     {
-      "query": "n8n architecture review production webhook scaling",
+      "query": "n8n booking bot calendar sync error",
       "target_source": "all",
-      "vertical_hint": "b2b_gtm_and_lead_triage",
+      "vertical_hint": "smb_healthcare_and_services",
       "hits": 0,
       "qualified_leads": 0,
       "zero_hit_runs": 0
     },
     {
-      "query": "postgresql locking queue mode n8n bottleneck",
+      "query": "fix n8n webhook payload dropped",
       "target_source": "all",
       "vertical_hint": "ecommerce_and_creators",
       "hits": 0,
@@ -49,6 +49,7 @@
     "For Zapier or Make bill-shock migration threads, quantify task-cost savings on self-hosted n8n queue mode (Redis + worker containers) paired with HMAC SHA-256 verification and idempotency keys.",
     "For digital/marketing agency partners seeking white-label automation capacity, emphasize Follow-the-Sun UTC+2 turnaround, NDA readiness, and reusable sub-workflow error handlers ($45–$65/hr).",
     "For autonomous AI agent infrastructure and stateful backend orchestration seekers, highlight secure code sandboxes, headless email routing, and Postgres locking for n8n booking bots.",
+    "For stateful n8n booking bot and reservation race-condition inquiries, emphasize atomic Postgres locking and idempotent webhook routing to prevent double-bookings.",
     "Every proposal and outreach note must cite github.com/MRomih-Automations/n8n-ai-lead-triage-kit and contra.com/mohamed_romih_jj5w3q2x, and sign strictly as 'Mohamed Romih | MRomih Automations'.",
     "On public community forums like Make.com, verify account health and avoid triggers that cause moderation holds to ensure instant pitch visibility before threads saturate with competitors."
   ],
@@ -268,5 +269,6 @@
       "distilled_at": "2026-11-25T22:27:00.000Z"
     }
   ],
-  "distilled_company_rules": []
+  "distilled_company_rules": [],
+  "_rawPresent": true
 }
