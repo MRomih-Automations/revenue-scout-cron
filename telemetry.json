@@ -12,7 +12,8 @@
     "n8n_330834",
     "n8n_332111",
     "n8n_332530",
-    "make_121069"
+    "make_121069",
+    "hn_50725050"
   ],
   "seen_n8n_topics": [
     329187,
@@ -24,8 +25,8 @@
     332530
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-02T03:14:07.617Z",
-  "heartbeat_unix": 1796181247617,
+  "last_run_timestamp": "2026-12-02T04:39:21.060Z",
+  "heartbeat_unix": 1796186361060,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 197,
@@ -38,36 +39,36 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 6,
       "qualified_leads": 4,
-      "zero_hit_runs": 101,
-      "last_run_at": "2026-12-02T03:14:07.617Z"
+      "zero_hit_runs": 102,
+      "last_run_at": "2026-12-02T04:39:21.060Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 128,
-      "last_run_at": "2026-12-02T03:14:07.617Z"
+      "zero_hit_runs": 129,
+      "last_run_at": "2026-12-02T04:39:21.060Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 92,
-      "last_run_at": "2026-12-02T03:14:07.617Z"
+      "zero_hit_runs": 93,
+      "last_run_at": "2026-12-02T04:39:21.060Z"
     },
     "n8n architecture review production webhook scaling": {
       "query": "n8n architecture review production webhook scaling",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 16,
-      "last_run_at": "2026-12-02T03:14:07.617Z"
+      "zero_hit_runs": 17,
+      "last_run_at": "2026-12-02T04:39:21.060Z"
     },
     "postgresql locking queue mode n8n bottleneck": {
       "query": "postgresql locking queue mode n8n bottleneck",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 16,
-      "last_run_at": "2026-12-02T03:14:07.617Z"
+      "zero_hit_runs": 17,
+      "last_run_at": "2026-12-02T04:39:21.060Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-01T11:11:50.144Z",
