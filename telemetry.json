@@ -26,50 +26,50 @@
     332530
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-02T10:54:47.417Z",
-  "heartbeat_unix": 1796208887417,
+  "last_run_timestamp": "2026-12-02T11:49:18.971Z",
+  "heartbeat_unix": 1796212158971,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
-  "issues_scanned": 198,
+  "issues_scanned": 197,
   "qualified_bounties_found": 0,
   "last_bounty_title": "Thinkmill/keystatic #340 ($100 Algora)",
-  "hn_scanned_hits": 48,
+  "hn_scanned_hits": 47,
   "reddit_scanned_posts": 0,
   "query_stats": {
     "\"n8n\" OR \"Make\" automation agency partner": {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 6,
       "qualified_leads": 4,
-      "zero_hit_runs": 107,
-      "last_run_at": "2026-12-02T10:54:47.417Z"
+      "zero_hit_runs": 108,
+      "last_run_at": "2026-12-02T11:49:18.971Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 134,
-      "last_run_at": "2026-12-02T10:54:47.417Z"
+      "zero_hit_runs": 135,
+      "last_run_at": "2026-12-02T11:49:18.971Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 98,
-      "last_run_at": "2026-12-02T10:54:47.417Z"
+      "zero_hit_runs": 99,
+      "last_run_at": "2026-12-02T11:49:18.971Z"
     },
-    "n8n architecture review production webhook scaling": {
-      "query": "n8n architecture review production webhook scaling",
+    "n8n booking bot calendar sync error": {
+      "query": "n8n booking bot calendar sync error",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 22,
-      "last_run_at": "2026-12-02T10:54:47.417Z"
+      "zero_hit_runs": 1,
+      "last_run_at": "2026-12-02T11:49:18.971Z"
     },
-    "postgresql locking queue mode n8n bottleneck": {
-      "query": "postgresql locking queue mode n8n bottleneck",
+    "fix n8n webhook payload dropped": {
+      "query": "fix n8n webhook payload dropped",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 22,
-      "last_run_at": "2026-12-02T10:54:47.417Z"
+      "zero_hit_runs": 1,
+      "last_run_at": "2026-12-02T11:49:18.971Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-02T11:06:27.805Z",
