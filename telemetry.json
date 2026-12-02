@@ -36,8 +36,8 @@
     333089
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-02T21:27:20.199Z",
-  "heartbeat_unix": 1796246840199,
+  "last_run_timestamp": "2026-12-02T22:24:17.393Z",
+  "heartbeat_unix": 1796250257393,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 198,
@@ -50,36 +50,36 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 7,
       "qualified_leads": 4,
-      "zero_hit_runs": 114,
-      "last_run_at": "2026-12-02T21:27:20.199Z"
+      "zero_hit_runs": 115,
+      "last_run_at": "2026-12-02T22:24:17.393Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 144,
-      "last_run_at": "2026-12-02T21:27:20.199Z"
+      "zero_hit_runs": 145,
+      "last_run_at": "2026-12-02T22:24:17.393Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 108,
-      "last_run_at": "2026-12-02T21:27:20.199Z"
+      "zero_hit_runs": 109,
+      "last_run_at": "2026-12-02T22:24:17.393Z"
     },
     "n8n booking bot calendar sync error": {
       "query": "n8n booking bot calendar sync error",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 10,
-      "last_run_at": "2026-12-02T21:27:20.199Z"
+      "zero_hit_runs": 11,
+      "last_run_at": "2026-12-02T22:24:17.393Z"
     },
     "fix n8n webhook payload dropped": {
       "query": "fix n8n webhook payload dropped",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 10,
-      "last_run_at": "2026-12-02T21:27:20.199Z"
+      "zero_hit_runs": 11,
+      "last_run_at": "2026-12-02T22:24:17.393Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-02T11:06:27.805Z",
