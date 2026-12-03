@@ -247,17 +247,18 @@
       "submitted_at": "2026-11-25T20:57:42Z",
       "dm_url": "https://community.n8n.io/t/gumroad-to-airtable-integration-quick-follow-up/331545",
       "dm_sent_at": "2026-11-28T10:46:00Z",
-      "last_touched_at": "2026-11-28T10:46:00Z",
-      "last_checked_at": "2026-12-01T05:33:00Z",
-      "follow_up_due_at": "2026-12-03T10:46:00Z",
+      "last_touched_at": "2026-12-03T11:26:11Z",
+      "last_checked_at": "2026-12-03T11:26:11Z",
+      "follow_up_due_at": "2026-12-05T11:26:11Z",
       "follow_up_staged": true,
+      "follow_up_reply_url": "https://community.n8n.io/t/gumroad-to-airtable-integration-quick-follow-up/331545/2",
       "proposal_copy": "Hi kkrova,\n\nI’m Mohamed Romih, Founder and Principal Automation Architect at MRomih Automations. I read your post regarding your upcoming Gumroad store launch and your past frustrating experience with unreliable freelancers. Building bulletproof, production-grade syncs is our core specialty.\n\nTo ensure your data flows seamlessly without silent failures, we engineer resilient pipelines rather than basic triggers. For your project, we will implement:\n- Cryptographic Webhook Verification (HMAC SHA-256) so only authentic Gumroad events are processed\n- Idempotency & Duplicate Prevention using transaction IDs so records never double-write in Airtable\n- Enterprise Error-Handling Sub-Workflows with instant alerting and payload logging so zero sales slip through\n\nYou can inspect an open-source example of our n8n architecture here: https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit and view our live workflow case studies on Contra: https://contra.com/mohamed_romih_jj5w3q2x.\n\nI am submitting my proposal directly through your Airtable form and am ready to build, test, and document this pipeline cleanly before your store launch.\n\nBest regards,\nMohamed Romih | MRomih Automations",
-      "heat_score": 56,
+      "heat_score": 68,
       "duplicate_crossposts": [
         "https://community.make.com/t/airtable-automation-developer-needed/120066"
       ],
       "duplicate_check_note": "Confirmed exact duplicate cross-post on Make Community #120066 (@Alex_Gayton56, same Airtable form appkK1MZ2cLhJYQlR/pagE4pCmCjCzloG9u/form, 0 replies by author, still open); zero duplicate outreach sent (2026-11-27).",
-      "notes": "2026-11-28 update: After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331545 (HTTP 200) to kkrova after 75s anti-spam pause, citing Contra 1080p demo + profile; verified in /messages/sent. Airtable form & duplicate Make #120066 untouched. Next follow-up due 2026-12-01. 2026-12-01 read-only check: DM #331545 still has 1 post (1 view, 0 replies from kkrova). Sent ZERO follow-ups. Next check: 2026-12-03."
+      "notes": "2026-11-28 update: After unlocking Discourse TL1 on community.n8n.io, sent proof-bump DM #331545 (HTTP 200) to kkrova after 75s anti-spam pause, citing Contra 1080p demo + profile; verified in /messages/sent. Airtable form & duplicate Make #120066 untouched. Next follow-up due 2026-12-01. 2026-12-01 read-only check: DM #331545 still has 1 post (1 view, 0 replies from kkrova). Sent ZERO follow-ups. Next check: 2026-12-03. 2026-12-03 update: Verified 0 replies from kkrova in /messages & #331545; sent concise async proof-bump reply #331545/2 (id: 620340 at 11:26:11Z) offering full fixed-scope build or $150 48h Credited Diagnostic Audit with GitHub + Contra links. Next check: 2026-12-05."
     },
     {
       "id": "karene_wpforms_capsule_120682",
@@ -294,17 +295,18 @@
       "application_method": "make_community_thread_reply",
       "role": "Personal Residential / Tailscale Browser Proxy Server for AI Assistant (Amazon, X)",
       "budget": "not_stated (willing to pay)",
-      "status": "PROPOSAL_LIVE_AWAITING_REPLY",
+      "status": "FOLLOW_UP_DM_SENT_AWAITING_REPLY",
       "submitted_at": "2026-12-01T07:30:42.366Z",
-      "last_touched_at": "2026-12-01T07:30:42.366Z",
-      "last_checked_at": "2026-12-02T10:09:55Z",
-      "follow_up_due_at": "2026-12-03T07:30:42Z",
+      "dm_url": "https://community.make.com/t/follow-up-on-121069-tailscale-residential-node-managed-browser-setup/121269",
+      "last_touched_at": "2026-12-03T11:24:03Z",
+      "last_checked_at": "2026-12-03T11:24:03Z",
+      "follow_up_due_at": "2026-12-05T11:24:03Z",
       "follow_up_staged": true,
       "experiment_id": "exp_001_audit_hook_vs_fixed_scope",
       "experiment_variant": "A",
-      "heat_score": 61,
+      "heat_score": 68,
       "proposal_copy": "What you are seeing on Amazon, X, and similar sites makes complete sense: datacenter VPS ranges (AWS, GCP, DigitalOcean, etc.) sit on known cloud ASN lists, so automated traffic from them gets flagged immediately — and stateless cloud containers also lose cookies/session state between runs.\n\nThere are two clean ways engineers wire this up reliably for an AI assistant:\n\n**(a) Managed Remote Browser Layer:** Use a hosted remote browser runtime with residential IP routing and persistent cookie/profile storage, connected to your AI assistant (or Make scenario) over an API/webhook. Best if you want high uptime with zero local hardware maintenance, at the cost of a recurring monthly proxy/browser subscription.\n\n**(b) Dedicated Local / Home-Network Node over Tailscale:** Run a dedicated browser worker on an always-on machine at your home or office (mini-PC or spare Linux/Windows box) with persistent browser profile storage and clean error/session-expiry alerts, exposed privately to your cloud AI assistant over an encrypted **Tailscale** tunnel (no port-forwarding, and traffic originates from your own residential connection). Best if you want lowest ongoing cost and full ownership of your sessions, assuming your home power/internet stay online.\n\nI can scope and build either architecture end-to-end — or, if you prefer to de-risk the design first, we can start with a fixed **$150 48-hour Architecture & Diagnostic Audit** (100% credited toward the full build) to map your AI assistant's webhook/API flow, Tailscale or managed browser topology, and persistent login/error-handling safeguards before committing to the full implementation.\n\nYou can view my automation profile and live workflow architecture examples here:\nhttps://contra.com/mohamed_romih_jj5w3q2x\n\nHappy to walk through how your current AI assistant triggers tasks and recommend the cleanest setup for your sites.\n\nBest regards,\nMohamed Romih | MRomih Automations",
-      "notes": "2026-12-01: Thread #121069 passed terminal gate (Hire Help cat 74, closed:false, 1 visible competitor HWORK72, explicit paid intent). Posted #5 (id:290770) at 07:30:42Z with Variant A ($150 48h Architecture & Diagnostic Audit hook) and strictly 1 URL (contra.com/mohamed_romih_jj5w3q2x). Public JSON at 07:31:27Z confirmed Discourse auto-flagged hidden:true / cooked_hidden:true / hidden_reason_id:1 at 07:30:45Z (TL0 moderation queue; shown dimmed grey in author view). Keep community.make.com untouched until staff approves; terminal JSON re-check due 2026-12-03. 2026-12-02 terminal check: Post #5 (id:290770) APPROVED live by Make staff (hidden:false); summary.json records 1 click on Contra URL. Thread at 12 posts, closed:false, 0 @Justadude replies yet. Re-check due 2026-12-03."
+      "notes": "2026-12-01: Thread #121069 passed terminal gate (Hire Help cat 74, closed:false, 1 visible competitor HWORK72, explicit paid intent). Posted #5 (id:290770) at 07:30:42Z with Variant A ($150 48h Architecture & Diagnostic Audit hook) and strictly 1 URL (contra.com/mohamed_romih_jj5w3q2x). Public JSON at 07:31:27Z confirmed Discourse auto-flagged hidden:true / cooked_hidden:true / hidden_reason_id:1 at 07:30:45Z (TL0 moderation queue; shown dimmed grey in author view). Keep community.make.com untouched until staff approves; terminal JSON re-check due 2026-12-03. 2026-12-02 terminal check: Post #5 (id:290770) APPROVED live by Make staff (hidden:false); summary.json records 1 click on Contra URL. Thread at 12 posts, closed:false, 0 @Justadude replies yet. Re-check due 2026-12-03. 2026-12-03 update: Thread #121069 had post #16 (2026-12-02T15:05Z) from @Justadude noting they are still reviewing answers and began messaging select members; checked /u/mohamed_romih/messages (0 PMs from Justadude) and sent Make DM #121269 (id: 291098 at 11:24:03Z) with GitHub + Contra links and overnight async start. Next check: 2026-12-05."
     }
   ],
   "published_templates": [
