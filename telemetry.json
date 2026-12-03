@@ -83,9 +83,9 @@
       "last_run_at": "2026-12-03T09:38:48.654Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-02T11:06:27.805Z",
-  "human_escalation_active": false,
-  "last_push_title": "Autonomous Standby",
+  "last_ceo_brain_timestamp": "2026-12-03T11:14:44.911Z",
+  "human_escalation_active": true,
+  "last_push_title": "Fiverr Analytics & Impressions Audit governance timer is due (>7 days), and two active deal follow-u",
   "n8n_topics_scanned": 8,
   "opire_rewards_scanned": 3,
   "hn_signals_scanned": 8,
@@ -96,15 +96,15 @@
   "active_experiment_status": "RUNNING",
   "open_deal_momentum": [
     {
-      "id": "kkrova_airtable_gumroad_329131",
-      "company": "Gumroad Store (kkrova)",
-      "heat_score": 64,
-      "urgency": "HOT"
-    },
-    {
       "id": "justadude_ai_browser_server_121069",
       "company": "Justadude (Personal AI Assistant)",
       "heat_score": 61,
+      "urgency": "HOT"
+    },
+    {
+      "id": "kkrova_airtable_gumroad_329131",
+      "company": "Gumroad Store (kkrova)",
+      "heat_score": 56,
       "urgency": "HOT"
     }
   ],
@@ -123,11 +123,11 @@
     "bottleneck_prescription": "Only 4 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
   },
   "study_sources_scanned": {
-    "hn": 8,
+    "hn": 7,
     "github_repos": 0,
     "n8n_latest": 11
   },
-  "last_evolution_summary": "Pruned 2 zero-yield infrastructure scaling queries and added 2 precise queries targeting n8n booking bot calendar sync errors and dropped webhook payloads.",
+  "last_evolution_summary": "Pruned dead booking-bot and webhook payload queries with zero hits and added high-intent replacement queries targeting webhook deduplication and Redis queue migrations.",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
     "proposals_sent": 4,
@@ -137,7 +137,7 @@
     "total_revenue_usd": 0,
     "winning_angles": []
   },
-  "telegram_last_update_id": 177823494,
-  "playbook_discovered_patterns": 3,
+  "telegram_last_update_id": 177823495,
+  "playbook_discovered_patterns": 5,
   "make_scanned_topics": 60
 }
