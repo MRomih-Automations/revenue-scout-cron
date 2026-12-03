@@ -267,6 +267,36 @@
       "winning_hook": "Pitch automated AI intent triage with pre-LLM PII sanitization and instant CRM/Slack routing ($45–$65/hr retainer or $1,200+ fixed build). Signed: Mohamed Romih | MRomih Automations.",
       "recommended_offer_tier": "enterprise_ai_system",
       "distilled_at": "2026-11-25T22:27:00.000Z"
+    },
+    {
+      "pattern_title": "Database-Level Race Conditions in AI Booking Bots",
+      "vertical": "smb_healthcare_and_services",
+      "pain_point": "AI booking assistants causing double-bookings and data corruption due to missing PostgreSQL exclusion constraints and lack of atomic time-slot locking during multi-step conversations.",
+      "trending_tools": [
+        "n8n",
+        "PostgreSQL",
+        "Telegram Webhooks",
+        "Claude Code"
+      ],
+      "winning_hook": "Let's bulletproof your booking workflow with ACID-compliant PostgreSQL exclusion constraints and stateful Redis/Postgres locking to eliminate double-bookings permanently. Signed: Mohamed Romih | MRomih Automations.",
+      "recommended_offer_tier": "production_pipeline",
+      "qa_score": 10,
+      "distilled_at": "2026-12-03T11:14:43.218Z"
+    },
+    {
+      "pattern_title": "Silent Failures & False-Green Execution Logs",
+      "vertical": "cross_vertical",
+      "pain_point": "Workflows returning 'green' success status while passing zero records downstream due to unhandled API rate limits, missing error sub-workflows, and massive, uninspectable execution logs.",
+      "trending_tools": [
+        "n8n",
+        "Claude Code",
+        "Python (FastAPI)",
+        "Docker"
+      ],
+      "winning_hook": "I can audit your n8n execution pipelines in 48 hours for $200 to uncover silent data drops, fix false-green statuses, and build fail-closed error sub-workflows. Signed: Mohamed Romih | MRomih Automations.",
+      "recommended_offer_tier": "diagnostic_audit",
+      "qa_score": 10,
+      "distilled_at": "2026-12-03T11:14:43.218Z"
     }
   ],
   "distilled_company_rules": [],
