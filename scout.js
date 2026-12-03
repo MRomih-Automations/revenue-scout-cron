@@ -19,7 +19,19 @@
 
 const fs = require('fs');
 const path = require('path');
+const dns = require('node:dns');
+const net = require('node:net');
 const https = require('node:https');
+
+// Prefer IPv4 DNS resolution and bound Happy-Eyeballs family fallback to prevent dual-stack ETIMEDOUT
+if (typeof dns.setDefaultResultOrder === 'function') {
+  dns.setDefaultResultOrder('ipv4first');
+}
+if (typeof net.setDefaultAutoSelectFamilyAttemptTimeout === 'function') {
+  try {
+    net.setDefaultAutoSelectFamilyAttemptTimeout(500);
+  } catch (_) {}
+}
 
 // Load local .env if present
 const envPath = path.join(__dirname, '.env');
@@ -245,12 +257,111 @@ function getTrackedTopicIds(memory) {
   return tracked;
 }
 
-function sendTelegram(htmlText) {
-  return new Promise((resolve, reject) => {
-    if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
-      console.log('Skipping Telegram: missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID');
-      return resolve();
+/**
+ * Formats network errors including nested cause and AggregateError sub-errors.
+ */
+function formatNetworkError(err) {
+  if (!err) return 'Unknown error';
+  const parts = [];
+  const baseMsg = err.message || String(err);
+  parts.push(err.code ? `${baseMsg} (${err.code})` : baseMsg);
+
+  const nested = [];
+  if (err.cause) nested.push(err.cause);
+  if (Array.isArray(err.errors)) nested.push(...err.errors.slice(0, 3));
+  if (err.cause && Array.isArray(err.cause.errors)) nested.push(...err.cause.errors.slice(0, 3));
+
+  for (const item of nested) {
+    if (!item) continue;
+    const itemDesc = [item.name, item.code, item.message].filter(Boolean).join(' ');
+    if (itemDesc && !parts.includes(itemDesc)) {
+      parts.push(itemDesc);
     }
+  }
+  return parts.join(' | ');
+}
+
+/**
+ * Returns true if an error (or nested AggregateError/cause) represents a transient timeout or socket reset.
+ */
+function isTransientNetworkTimeoutError(err, depth = 0) {
+  if (!err || depth > 3) return false;
+  const transientCodes = new Set([
+    'ETIMEDOUT',
+    'ECONNRESET',
+    'ENETUNREACH',
+    'EAI_AGAIN',
+    'ECONNREFUSED',
+    'UND_ERR_CONNECT_TIMEOUT',
+    'UND_ERR_HEADERS_TIMEOUT',
+    'UND_ERR_SOCKET'
+  ]);
+  if (err.name === 'AggregateError' || err.name === 'TimeoutError' || err.name === 'AbortError') {
+    return true;
+  }
+  if (err.code && transientCodes.has(err.code)) {
+    return true;
+  }
+  if (/ETIMEDOUT|AggregateError|timed out|timeout|socket hang up/i.test(String(err.message || ''))) {
+    return true;
+  }
+  if (err.cause && isTransientNetworkTimeoutError(err.cause, depth + 1)) {
+    return true;
+  }
+  if (Array.isArray(err.errors)) {
+    return err.errors.some(sub => isTransientNetworkTimeoutError(sub, depth + 1));
+  }
+  return false;
+}
+
+/**
+ * Shared fetch wrapper with bounded per-attempt timeout and 1 short retry on ETIMEDOUT / AggregateError.
+ */
+async function fetchWithRetry(url, options = {}, retryOpts = {}) {
+  const timeoutMs = retryOpts.timeoutMs ?? 10000;
+  const maxRetries = retryOpts.maxRetries ?? 1;
+  const retryDelayMs = retryOpts.retryDelayMs ?? 1200;
+  const label = retryOpts.label || url;
+  const fetchImpl = retryOpts.fetchImpl || fetch;
+
+  let lastErr;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const reqOptions = { ...options };
+    if (!reqOptions.signal && timeoutMs > 0) {
+      reqOptions.signal = AbortSignal.timeout(timeoutMs);
+    }
+    try {
+      return await fetchImpl(url, reqOptions);
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxRetries && isTransientNetworkTimeoutError(err)) {
+        console.warn(`[NetworkRetry] ${label} failed (${formatNetworkError(err)}); retrying once in ${retryDelayMs}ms...`);
+        await new Promise(r => setTimeout(r, retryDelayMs));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
+/**
+ * Isolates a source scanner so one platform's network/API failure cannot terminate remaining platforms.
+ */
+async function runIsolatedSource(sourceName, fn, sourceErrors) {
+  try {
+    await fn();
+  } catch (err) {
+    const msg = formatNetworkError(err);
+    console.error(`[CloudScout] [${sourceName}] Isolated source failure — continuing other platforms:`, msg);
+    if (Array.isArray(sourceErrors)) {
+      sourceErrors.push(`${sourceName}: ${msg}`);
+    }
+  }
+}
+
+function postTelegramOnce(htmlText) {
+  return new Promise((resolve, reject) => {
     const data = JSON.stringify({
       chat_id: TELEGRAM_CHAT_ID,
       text: htmlText,
@@ -262,6 +373,7 @@ function sendTelegram(htmlText) {
       port: 443,
       path: '/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage',
       method: 'POST',
+      timeout: 15000,
       headers: {
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(data)
@@ -271,10 +383,28 @@ function sendTelegram(htmlText) {
       res.on('data', c => b += c);
       res.on('end', () => resolve(b));
     });
+    req.setTimeout(15000, () => {
+      req.destroy(Object.assign(new Error('Telegram API request ETIMEDOUT'), { code: 'ETIMEDOUT' }));
+    });
     req.on('error', reject);
     req.write(data);
     req.end();
   });
+}
+
+async function sendTelegram(htmlText) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    console.log('Skipping Telegram: missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID');
+    return;
+  }
+  try {
+    return await postTelegramOnce(htmlText);
+  } catch (err) {
+    if (!isTransientNetworkTimeoutError(err)) throw err;
+    console.warn(`[Telegram] Transient failure (${formatNetworkError(err)}); retrying once in 1200ms...`);
+    await new Promise(r => setTimeout(r, 1200));
+    return await postTelegramOnce(htmlText);
+  }
 }
 
 const _sentHealthAlertKeys = new Set();
@@ -302,7 +432,11 @@ async function sendHealthAlert(component, issueSummary, errorDetails) {
 
   const htmlMsg = formatHealthAlertHtml(component, issueSummary, errorDetails);
   console.error(`🟠 [HEALTH WATCHDOG] ${component}: ${issueSummary}`);
-  await sendTelegram(htmlMsg);
+  try {
+    await sendTelegram(htmlMsg);
+  } catch (err) {
+    console.error('[HEALTH WATCHDOG] Telegram delivery failed:', formatNetworkError(err));
+  }
 }
 
 async function callGemini(prompt) {
@@ -319,13 +453,13 @@ async function callGemini(prompt) {
   for (const m of models) {
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${GEMINI_API_KEY}`;
-      const res = await fetch(url, {
+      const res = await fetchWithRetry(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }]
         })
-      });
+      }, { timeoutMs: 25000, maxRetries: 1, label: `Gemini ${m}` });
 
       if (res.status === 200) {
         const json = await res.json();
@@ -349,7 +483,7 @@ async function callGemini(prompt) {
         await new Promise(r => setTimeout(r, 1000));
       }
     } catch (e) {
-      failures.push(`${m}: ${e.message}`);
+      failures.push(`${m}: ${formatNetworkError(e)}`);
       await new Promise(r => setTimeout(r, 1000));
     }
   }
@@ -398,9 +532,9 @@ async function updateLiveTelemetry(metrics, seenN8nTopics, seenLeadIds, querySta
       let existingData = {};
       let existingSeen = [];
       let existingLeadIds = [];
-      const existing = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
+      const existing = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
         headers: ghHeaders
-      });
+      }, { timeoutMs: 15000, maxRetries: 1, label: 'GitHub telemetry GET' });
 
       if (existing.ok) {
         const data = await existing.json();
@@ -476,14 +610,14 @@ async function updateLiveTelemetry(metrics, seenN8nTopics, seenLeadIds, querySta
       };
       if (sha) body.sha = sha;
 
-      const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
+      const putRes = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
         method: 'PUT',
         headers: {
           ...ghHeaders,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(body)
-      });
+      }, { timeoutMs: 15000, maxRetries: 1, label: 'GitHub telemetry PUT' });
 
       if (putRes.ok) {
         console.log(`[Telemetry] Live cloud telemetry synced to repository (attempt ${attempt}/${MAX_ATTEMPTS}).`);
@@ -504,8 +638,8 @@ async function updateLiveTelemetry(metrics, seenN8nTopics, seenLeadIds, querySta
       break;
     } catch (e) {
       lastIssueSummary = 'Exception syncing telemetry.json to GitHub';
-      lastErrorDetails = e.stack || e.message;
-      console.warn(`[Telemetry] Error syncing telemetry (attempt ${attempt}/${MAX_ATTEMPTS}):`, e.message);
+      lastErrorDetails = e.stack || formatNetworkError(e);
+      console.warn(`[Telemetry] Error syncing telemetry (attempt ${attempt}/${MAX_ATTEMPTS}):`, formatNetworkError(e));
       if (attempt < MAX_ATTEMPTS) {
         await sleepJittered(`Exception during sync (attempt ${attempt}/${MAX_ATTEMPTS})`);
         continue;
@@ -523,7 +657,7 @@ async function scanAlgoraBounties(headers, metrics, memory, seenLeadIds) {
   const url = 'https://api.github.com/search/issues?q=' + encodeURIComponent(q) + '&per_page=10';
 
   try {
-    const res = await fetch(url, { headers });
+    const res = await fetchWithRetry(url, { headers }, { timeoutMs: 10000, maxRetries: 1, label: 'Algora GitHub search' });
     if (!res.ok) {
       console.log('[Algora] Search returned status ' + res.status);
       return;
@@ -533,6 +667,7 @@ async function scanAlgoraBounties(headers, metrics, memory, seenLeadIds) {
     metrics.issues_scanned += count;
 
     for (const item of (data.items || []).slice(0, 5)) {
+      try {
       const match = item.html_url.match(/github\.com\/([^\/]+\/[^\/]+)\/issues\/(\d+)/);
       if (!match) continue;
       const repo = match[1];
@@ -544,7 +679,7 @@ async function scanAlgoraBounties(headers, metrics, memory, seenLeadIds) {
         continue;
       }
 
-      const cRes = await fetch('https://api.github.com/repos/' + repo + '/issues/' + issueNum + '/comments', { headers });
+      const cRes = await fetchWithRetry('https://api.github.com/repos/' + repo + '/issues/' + issueNum + '/comments', { headers }, { timeoutMs: 10000, maxRetries: 1, label: `Algora comments ${repo}#${issueNum}` });
       if (!cRes.ok) continue;
       const comments = await cRes.json();
       const algoraComments = comments.filter(c => c.user && (c.user.login === 'algora-pbc' || c.user.login === 'algora-pbc[bot]'));
@@ -560,7 +695,7 @@ async function scanAlgoraBounties(headers, metrics, memory, seenLeadIds) {
       }
       if (closed || bounty < 50) continue;
 
-      const pRes = await fetch('https://api.github.com/repos/' + repo + '/pulls?state=open&per_page=10', { headers });
+      const pRes = await fetchWithRetry('https://api.github.com/repos/' + repo + '/pulls?state=open&per_page=10', { headers }, { timeoutMs: 10000, maxRetries: 1, label: `Algora pulls ${repo}#${issueNum}` });
       if (pRes.ok) {
         const pulls = await pRes.json();
         const competing = pulls.some(pr => new RegExp('#' + issueNum + '\\b|fixes.*#' + issueNum, 'i').test(pr.title + ' ' + (pr.body || '')));
@@ -645,18 +780,21 @@ Output JSON:
 
       if (seenLeadIds) seenLeadIds.add(leadId);
       await sendTelegram(alertMsg);
+      } catch (itemErr) {
+        console.warn('[Algora] Item check skipped:', formatNetworkError(itemErr));
+      }
     }
   } catch (err) {
-    console.error('[Algora] Scan error:', err.message);
+    console.error('[Algora] Scan error:', formatNetworkError(err));
   }
 }
 
 async function scanOpireBounties(headers, metrics, memory, seenLeadIds) {
   console.log('[CloudScout] Scanning Opire public reward API...');
   try {
-    const res = await fetch('https://api.opire.dev/rewards', {
+    const res = await fetchWithRetry('https://api.opire.dev/rewards', {
       headers: { 'User-Agent': 'Mozilla/5.0' }
-    });
+    }, { timeoutMs: 10000, maxRetries: 1, label: 'Opire rewards API' });
     if (!res.ok) return;
 
     const rewards = await res.json();
@@ -665,6 +803,7 @@ async function scanOpireBounties(headers, metrics, memory, seenLeadIds) {
     metrics.issues_scanned += rewards.length;
 
     for (const item of rewards) {
+      try {
       if (!item.url || !item.url.includes('github.com')) continue;
       const match = item.url.match(/github\.com\/([^\/]+\/[^\/]+)\/issues\/(\d+)/);
       if (!match) continue;
@@ -687,12 +826,12 @@ async function scanOpireBounties(headers, metrics, memory, seenLeadIds) {
 
       if (bounty < 30) continue;
 
-      const issueRes = await fetch('https://api.github.com/repos/' + repo + '/issues/' + issueNum, { headers });
+      const issueRes = await fetchWithRetry('https://api.github.com/repos/' + repo + '/issues/' + issueNum, { headers }, { timeoutMs: 10000, maxRetries: 1, label: `Opire issue ${repo}#${issueNum}` });
       if (!issueRes.ok) continue;
       const issueData = await issueRes.json();
       if (issueData.state !== 'open' || issueData.pull_request) continue;
 
-      const pRes = await fetch('https://api.github.com/repos/' + repo + '/pulls?state=open&per_page=15', { headers });
+      const pRes = await fetchWithRetry('https://api.github.com/repos/' + repo + '/pulls?state=open&per_page=15', { headers }, { timeoutMs: 10000, maxRetries: 1, label: `Opire pulls ${repo}#${issueNum}` });
       if (pRes.ok) {
         const pulls = await pRes.json();
         const competing = pulls.some(pr => new RegExp('#' + issueNum + '\\b|fixes.*#' + issueNum, 'i').test(pr.title + ' ' + (pr.body || '')));
@@ -775,9 +914,12 @@ Output JSON:
 
       if (seenLeadIds) seenLeadIds.add(leadId);
       await sendTelegram(alertMsg);
+      } catch (itemErr) {
+        console.warn('[Opire] Item check skipped:', formatNetworkError(itemErr));
+      }
     }
   } catch (err) {
-    console.error('[Opire] Scan error:', err.message);
+    console.error('[Opire] Scan error:', formatNetworkError(err));
   }
 }
 
@@ -971,10 +1113,9 @@ async function scanDiscourseCommunityJobs(cfg, metrics, seenTopicIds, memory, pl
 
   for (const feed of cfg.feeds) {
     try {
-      const res = await fetch(feed.url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MRomih-Scout/2.0' },
-        signal: AbortSignal.timeout(10000)
-      });
+      const res = await fetchWithRetry(feed.url, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MRomih-Scout/2.0' }
+      }, { timeoutMs: 10000, maxRetries: 1, label: `${cfg.label} feed` });
       if (!res.ok) {
         console.warn(`[${cfg.label}] Feed ${feed.url} returned HTTP ${res.status}; continuing gracefully.`);
         continue;
@@ -991,7 +1132,7 @@ async function scanDiscourseCommunityJobs(cfg, metrics, seenTopicIds, memory, pl
         candidateTopics.push({ topic, kind: feed.kind });
       }
     } catch (err) {
-      console.warn(`[${cfg.label}] Feed error (${feed.url}):`, err.message);
+      console.warn(`[${cfg.label}] Feed error (${feed.url}):`, formatNetworkError(err));
     }
   }
 
@@ -1012,15 +1153,14 @@ async function scanDiscourseCommunityJobs(cfg, metrics, seenTopicIds, memory, pl
       // Fetch full topic body from Discourse API
       let fullTopic = null;
       try {
-        const topicRes = await fetch(`${cfg.baseUrl}/t/${topic.id}.json`, {
-          headers: { 'User-Agent': 'Mozilla/5.0 MRomih-Scout/2.0' },
-          signal: AbortSignal.timeout(10000)
-        });
+        const topicRes = await fetchWithRetry(`${cfg.baseUrl}/t/${topic.id}.json`, {
+          headers: { 'User-Agent': 'Mozilla/5.0 MRomih-Scout/2.0' }
+        }, { timeoutMs: 10000, maxRetries: 1, label: `${cfg.label} #${topic.id}` });
         if (topicRes.ok) {
           fullTopic = await topicRes.json();
         }
       } catch (err) {
-        console.warn(`[${cfg.label}] Could not fetch topic #${topic.id}:`, err.message);
+        console.warn(`[${cfg.label}] Could not fetch topic #${topic.id}:`, formatNetworkError(err));
       }
 
       if (!fullTopic) continue;
@@ -1173,11 +1313,15 @@ Output strictly valid JSON:
         `🏛️ <i>Mohamed Romih | MRomih Automations — Cloud Scout</i>\n` +
         ACTIONABLE_ROUTING_BANNER;
 
-      await sendTelegram(alertMsg);
-      console.log(`[${cfg.label}] Dispatched pre-vetted opportunity #${topic.id} (score=${fitScore}/100).`);
+      try {
+        await sendTelegram(alertMsg);
+        console.log(`[${cfg.label}] Dispatched pre-vetted opportunity #${topic.id} (score=${fitScore}/100).`);
+      } catch (tgErr) {
+        console.warn(`[${cfg.label}] Telegram dispatch warning (#${topic.id}):`, formatNetworkError(tgErr));
+      }
     }
   } catch (err) {
-    console.error(`[${cfg.label}] Scan error:`, err.message);
+    console.error(`[${cfg.label}] Scan error:`, formatNetworkError(err));
   }
 }
 
@@ -1216,10 +1360,9 @@ async function scanHackerNews(metrics, seenHnIds, memory, playbook, seenLeadIds,
   for (const qItem of queryPlan) {
     try {
       const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(qItem.query)}&tags=(story,comment)&hitsPerPage=15`;
-      const res = await fetch(url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 MRomih-Scout/2.0' },
-        signal: AbortSignal.timeout(10000)
-      });
+      const res = await fetchWithRetry(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0 MRomih-Scout/2.0' }
+      }, { timeoutMs: 10000, maxRetries: 1, label: `HackerNews "${qItem.query}"` });
       if (!res.ok) continue;
 
       const data = await res.json();
@@ -1342,7 +1485,7 @@ Output strictly valid JSON:
         await sendTelegram(alertMsg);
       }
     } catch (err) {
-      console.warn(`[HackerNews] Error scanning query ${qItem.query}:`, err.message);
+      console.warn(`[HackerNews] Error scanning query ${qItem.query}:`, formatNetworkError(err));
     }
   }
 }
@@ -1355,16 +1498,15 @@ async function getRedditOAuthToken() {
   }
   try {
     const basic = Buffer.from(`${REDDIT_CLIENT_ID}:${REDDIT_CLIENT_SECRET}`).toString('base64');
-    const res = await fetch('https://www.reddit.com/api/v1/access_token', {
+    const res = await fetchWithRetry('https://www.reddit.com/api/v1/access_token', {
       method: 'POST',
       headers: {
         'Authorization': `Basic ${basic}`,
         'Content-Type': 'application/x-www-form-urlencoded',
         'User-Agent': REDDIT_USER_AGENT
       },
-      body: 'grant_type=client_credentials',
-      signal: AbortSignal.timeout(10000)
-    });
+      body: 'grant_type=client_credentials'
+    }, { timeoutMs: 10000, maxRetries: 1, label: 'Reddit OAuth token' });
     if (!res.ok) {
       console.warn(`[Reddit OAuth] Token endpoint returned HTTP ${res.status}; falling back gracefully to public JSON.`);
       return null;
@@ -1377,7 +1519,7 @@ async function getRedditOAuthToken() {
     console.log('[Reddit OAuth] Authenticated successfully against oauth.reddit.com.');
     return data.access_token;
   } catch (err) {
-    console.warn('[Reddit OAuth] Token request failed cleanly (falling back to public JSON):', err.message);
+    console.warn('[Reddit OAuth] Token request failed cleanly (falling back to public JSON):', formatNetworkError(err));
     return null;
   }
 }
@@ -1452,10 +1594,9 @@ async function scanRedditAutomationGigs(metrics, seenLeadIds, memory, playbook) 
     }
 
     try {
-      const res = await fetch(url, {
-        headers: reqHeaders,
-        signal: AbortSignal.timeout(10000)
-      });
+      const res = await fetchWithRetry(url, {
+        headers: reqHeaders
+      }, { timeoutMs: 10000, maxRetries: 1, label: `Reddit r/${subreddit}` });
 
       if (res.status === 429) {
         const retryAfter = res.headers.get('retry-after') || 'unknown';
@@ -1578,7 +1719,7 @@ Output strictly valid JSON:
         await sendTelegram(alertMsg);
       }
     } catch (err) {
-      console.warn(`[Reddit r/${subreddit}] Feed request failed cleanly:`, err.message);
+      console.warn(`[Reddit r/${subreddit}] Feed request failed cleanly:`, formatNetworkError(err));
     }
   }
 }
@@ -1647,11 +1788,67 @@ async function run() {
       );
     }
 
-    // Live read-only smoke verification of community.make.com Hire Help feed (0 side effects)
-    const makeDryRes = await fetch('https://community.make.com/c/hire-a-pro/hire-help/74.json', {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MRomih-Scout/2.0' },
-      signal: AbortSignal.timeout(10000)
+    // Self-check IPv4 DNS order, AggregateError/ETIMEDOUT retry recovery, and per-source fault isolation
+    const dnsOrderIpv4First = typeof dns.getDefaultResultOrder === 'function'
+      ? dns.getDefaultResultOrder() === 'ipv4first'
+      : true;
+    const aggTimeoutErr = new TypeError('fetch failed', {
+      cause: new AggregateError([
+        Object.assign(new Error('connect ETIMEDOUT 2606:4700::1:443'), { code: 'ETIMEDOUT' })
+      ], 'ETIMEDOUT')
     });
+    const nonTimeoutErr = new Error('HTTP 404 Not Found');
+    let retryAttempts = 0;
+    const retryRes = await fetchWithRetry('https://example.invalid/retry-test', {}, {
+      timeoutMs: 1000,
+      maxRetries: 1,
+      retryDelayMs: 5,
+      label: 'dry-run-retry',
+      fetchImpl: async () => {
+        retryAttempts++;
+        if (retryAttempts === 1) throw aggTimeoutErr;
+        return { ok: true, status: 200 };
+      }
+    });
+    let nonTimeoutAttempts = 0;
+    let nonTimeoutCaught = false;
+    try {
+      await fetchWithRetry('https://example.invalid/no-retry-test', {}, {
+        timeoutMs: 1000,
+        maxRetries: 1,
+        retryDelayMs: 5,
+        label: 'dry-run-non-timeout',
+        fetchImpl: async () => {
+          nonTimeoutAttempts++;
+          throw nonTimeoutErr;
+        }
+      });
+    } catch (_) {
+      nonTimeoutCaught = true;
+    }
+    const isolatedErrors = [];
+    let secondSourceRan = false;
+    await runIsolatedSource('MockTimeoutSource', async () => { throw aggTimeoutErr; }, isolatedErrors);
+    await runIsolatedSource('MockHealthySource', async () => { secondSourceRan = true; }, isolatedErrors);
+
+    if (
+      !dnsOrderIpv4First ||
+      !isTransientNetworkTimeoutError(aggTimeoutErr) ||
+      !formatNetworkError(aggTimeoutErr).includes('ETIMEDOUT') ||
+      isTransientNetworkTimeoutError(nonTimeoutErr) ||
+      retryAttempts !== 2 || !retryRes.ok ||
+      nonTimeoutAttempts !== 1 || !nonTimeoutCaught ||
+      isolatedErrors.length !== 1 || !secondSourceRan
+    ) {
+      throw new Error(
+        `Network hardening self-check failed: dnsOrder=${dnsOrderIpv4First}, retryAttempts=${retryAttempts}, nonTimeoutAttempts=${nonTimeoutAttempts}, isolatedErrors=${isolatedErrors.length}, secondSourceRan=${secondSourceRan}`
+      );
+    }
+
+    // Live read-only smoke verification of community.make.com Hire Help feed (0 side effects)
+    const makeDryRes = await fetchWithRetry('https://community.make.com/c/hire-a-pro/hire-help/74.json', {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MRomih-Scout/2.0' }
+    }, { timeoutMs: 10000, maxRetries: 1, label: 'Make Community dry-run feed' });
     if (!makeDryRes.ok) {
       throw new Error(`Make Community live check failed with HTTP ${makeDryRes.status}`);
     }
@@ -1668,8 +1865,12 @@ async function run() {
   }
 
   if (isManual) {
-    await sendTelegram('🛰️ <b>Cloud Scout Heartbeat:</b> 24/7 GitHub Actions technical scout active in cloud!');
-    console.log('Dispatched manual heartbeat alert to Telegram.');
+    try {
+      await sendTelegram('🛰️ <b>Cloud Scout Heartbeat:</b> 24/7 GitHub Actions technical scout active in cloud!');
+      console.log('Dispatched manual heartbeat alert to Telegram.');
+    } catch (tgErr) {
+      console.warn('[CloudScout] Manual heartbeat Telegram warning:', formatNetworkError(tgErr));
+    }
   }
 
   const headers = {
@@ -1691,24 +1892,29 @@ async function run() {
 
   const seenN8nTopics = new Set();
   const seenHnIds = new Set();
+  const sourceErrors = [];
 
   // 1. Scan Algora escrow bounties
-  await scanAlgoraBounties(headers, metrics, memory, seenLeadIds);
+  await runIsolatedSource('Algora', () => scanAlgoraBounties(headers, metrics, memory, seenLeadIds), sourceErrors);
 
   // 2. Scan Opire public rewards API
-  await scanOpireBounties(headers, metrics, memory, seenLeadIds);
+  await runIsolatedSource('Opire', () => scanOpireBounties(headers, metrics, memory, seenLeadIds), sourceErrors);
 
   // 3. Scan n8n Community (/c/jobs/18.json, /13.json, /latest.json migration/broken-webhook triggers)
-  await scanN8nCommunityJobs(metrics, seenN8nTopics, memory, playbook, seenLeadIds, queryStats);
+  await runIsolatedSource('n8n Community', () => scanN8nCommunityJobs(metrics, seenN8nTopics, memory, playbook, seenLeadIds, queryStats), sourceErrors);
 
   // 4. Scan Make Community (/c/hire-a-pro/hire-help/74.json, /latest.json migration/broken-scenario triggers)
-  await scanMakeCommunityJobs(metrics, memory, playbook, seenLeadIds, queryStats);
+  await runIsolatedSource('Make Community', () => scanMakeCommunityJobs(metrics, memory, playbook, seenLeadIds, queryStats), sourceErrors);
 
   // 5. Scan Hacker News Algolia queries (core + dynamic_search_queries + Who is Hiring comments)
-  await scanHackerNews(metrics, seenHnIds, memory, playbook, seenLeadIds, queryStats);
+  await runIsolatedSource('Hacker News', () => scanHackerNews(metrics, seenHnIds, memory, playbook, seenLeadIds, queryStats), sourceErrors);
 
   // 6. Scan Reddit Automation & Hiring Feeds (oauth.reddit.com when configured, public JSON fallback)
-  await scanRedditAutomationGigs(metrics, seenLeadIds, memory, playbook);
+  await runIsolatedSource('Reddit', () => scanRedditAutomationGigs(metrics, seenLeadIds, memory, playbook), sourceErrors);
+
+  if (sourceErrors.length > 0) {
+    console.warn(`[CloudScout] Completed source scans with ${sourceErrors.length} isolated error(s): ${sourceErrors.join(' ; ')}`);
+  }
 
   // 7. Update live telemetry in repository (including capped seen_lead_ids & query_stats)
   await updateLiveTelemetry(metrics, Array.from(seenN8nTopics), seenLeadIds, queryStats);
@@ -1716,7 +1922,7 @@ async function run() {
 }
 
 run().catch(async err => {
-  console.error('[CloudScout] Fatal error:', err);
-  await sendHealthAlert('Cloud Scout Crash Guard', 'Unhandled exception terminated scout.js execution', err.stack || err.message);
+  console.error('[CloudScout] Fatal error:', formatNetworkError(err), err);
+  await sendHealthAlert('Cloud Scout Crash Guard', 'Unhandled exception terminated scout.js execution', err.stack || formatNetworkError(err));
   process.exit(1);
 });
