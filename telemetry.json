@@ -83,28 +83,28 @@
       "last_run_at": "2026-12-04T08:46:45.688Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-03T11:14:44.911Z",
+  "last_ceo_brain_timestamp": "2026-12-04T09:57:51.369Z",
   "human_escalation_active": true,
-  "last_push_title": "Fiverr Analytics & Impressions Audit governance timer is due (>7 days), and two active deal follow-u",
+  "last_push_title": "Platform governance timers due: LinkedIn Content & Founder Outreach.",
   "n8n_topics_scanned": 8,
   "opire_rewards_scanned": 3,
   "hn_signals_scanned": 8,
   "templates_in_lead_magnet": 5,
   "active_governance_schedules": 6,
-  "active_dynamic_queries": 5,
-  "distilled_company_rules_count": 0,
+  "active_dynamic_queries": 3,
+  "distilled_company_rules_count": 1,
   "active_experiment_status": "RUNNING",
   "open_deal_momentum": [
     {
-      "id": "justadude_ai_browser_server_121069",
-      "company": "Justadude (Personal AI Assistant)",
-      "heat_score": 61,
-      "urgency": "HOT"
-    },
-    {
       "id": "kkrova_airtable_gumroad_329131",
       "company": "Gumroad Store (kkrova)",
-      "heat_score": 56,
+      "heat_score": 78,
+      "urgency": "CRITICAL"
+    },
+    {
+      "id": "justadude_ai_browser_server_121069",
+      "company": "Justadude (Personal AI Assistant)",
+      "heat_score": 55,
       "urgency": "HOT"
     }
   ],
@@ -123,11 +123,11 @@
     "bottleneck_prescription": "Only 4 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
   },
   "study_sources_scanned": {
-    "hn": 7,
+    "hn": 9,
     "github_repos": 0,
     "n8n_latest": 11
   },
-  "last_evolution_summary": "Pruned dead booking-bot and webhook payload queries with zero hits and added high-intent replacement queries targeting webhook deduplication and Redis queue migrations.",
+  "last_evolution_summary": "Pruned 2 zero-hit query(s): n8n workflow error handling duplicate webhook payload; migrate make.com to self-hosted n8n redis queue.",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
     "proposals_sent": 4,
