@@ -37,8 +37,8 @@
     333089
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-04T08:46:45.688Z",
-  "heartbeat_unix": 1796374005688,
+  "last_run_timestamp": "2026-12-04T10:00:54.503Z",
+  "heartbeat_unix": 1796378454503,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 197,
@@ -51,36 +51,22 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 7,
       "qualified_leads": 4,
-      "zero_hit_runs": 147,
-      "last_run_at": "2026-12-04T08:46:45.688Z"
+      "zero_hit_runs": 148,
+      "last_run_at": "2026-12-04T10:00:54.503Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 177,
-      "last_run_at": "2026-12-04T08:46:45.688Z"
+      "zero_hit_runs": 178,
+      "last_run_at": "2026-12-04T10:00:54.503Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 141,
-      "last_run_at": "2026-12-04T08:46:45.688Z"
-    },
-    "n8n workflow error handling duplicate webhook payload": {
-      "query": "n8n workflow error handling duplicate webhook payload",
-      "hits": 0,
-      "qualified_leads": 0,
-      "zero_hit_runs": 22,
-      "last_run_at": "2026-12-04T08:46:45.688Z"
-    },
-    "migrate make.com to self-hosted n8n redis queue": {
-      "query": "migrate make.com to self-hosted n8n redis queue",
-      "hits": 0,
-      "qualified_leads": 0,
-      "zero_hit_runs": 22,
-      "last_run_at": "2026-12-04T08:46:45.688Z"
+      "zero_hit_runs": 142,
+      "last_run_at": "2026-12-04T10:00:54.503Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-04T09:57:51.369Z",
