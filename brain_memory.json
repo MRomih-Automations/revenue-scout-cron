@@ -61,6 +61,22 @@
       "title": "Postgres Stateful Booking & Slot-Locking (Template #5)",
       "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7533822705398161408/",
       "status": "PUBLISHED"
+    },
+    {
+      "id": "li_human_takeover_false_green_20261204",
+      "created_at": "2026-12-04T12:35:00Z",
+      "source": "dec4_authority_post",
+      "title": "Human-AI Cross-Talk & False-Green Execution Recovery (Postgres handoff_status + Dead-Letter Error Trigger)",
+      "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7534595788815900672/",
+      "first_comment_links": [
+        "https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit"
+      ],
+      "engaged_threads": [
+        "https://www.linkedin.com/posts/pratik-rupareliya_langgraph-openai-share-7534589493010644993-1sLF/",
+        "https://www.linkedin.com/posts/ansupriya-chowdhary-5ab1211b4_gtmengineering-n8n-revops-ugcPost-7534290009743446016-T5ty/",
+        "https://www.linkedin.com/posts/sascha-seegebarth_what-if-your-n8n-workflow-could-speak-to-ugcPost-7534394587520630784-mM21/"
+      ],
+      "status": "PUBLISHED"
     }
   ],
   "system_health_baselines": {
@@ -193,7 +209,8 @@
     "linkedin_outreach": {
       "name": "LinkedIn Content & Founder Outreach",
       "interval_days": 2,
-      "last_checked": "2026-12-04T09:57:47.658Z",
+      "last_checked": "2026-12-04T12:35:00Z",
+      "next_due_at": "2026-12-06T12:35:00Z",
       "description": "Every 48h publish staged demo post or send targeted founder connections in automation/AI spaces."
     },
     "github_lead_magnet_expansion": {
