@@ -37,50 +37,50 @@
     333089
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-04T02:19:19.747Z",
-  "heartbeat_unix": 1796350759747,
+  "last_run_timestamp": "2026-12-04T03:15:07.793Z",
+  "heartbeat_unix": 1796354107793,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
-  "issues_scanned": 197,
+  "issues_scanned": 196,
   "qualified_bounties_found": 0,
   "last_bounty_title": "n8n Community #333089: Daily hiring-intent leads: open ...",
-  "hn_scanned_hits": 47,
+  "hn_scanned_hits": 46,
   "reddit_scanned_posts": 0,
   "query_stats": {
     "\"n8n\" OR \"Make\" automation agency partner": {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 7,
       "qualified_leads": 4,
-      "zero_hit_runs": 140,
-      "last_run_at": "2026-12-04T02:19:19.747Z"
+      "zero_hit_runs": 141,
+      "last_run_at": "2026-12-04T03:15:07.793Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 170,
-      "last_run_at": "2026-12-04T02:19:19.747Z"
+      "zero_hit_runs": 171,
+      "last_run_at": "2026-12-04T03:15:07.793Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 134,
-      "last_run_at": "2026-12-04T02:19:19.747Z"
+      "zero_hit_runs": 135,
+      "last_run_at": "2026-12-04T03:15:07.793Z"
     },
     "n8n workflow error handling duplicate webhook payload": {
       "query": "n8n workflow error handling duplicate webhook payload",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 15,
-      "last_run_at": "2026-12-04T02:19:19.747Z"
+      "zero_hit_runs": 16,
+      "last_run_at": "2026-12-04T03:15:07.793Z"
     },
     "migrate make.com to self-hosted n8n redis queue": {
       "query": "migrate make.com to self-hosted n8n redis queue",
       "hits": 0,
       "qualified_leads": 0,
-      "zero_hit_runs": 15,
-      "last_run_at": "2026-12-04T02:19:19.747Z"
+      "zero_hit_runs": 16,
+      "last_run_at": "2026-12-04T03:15:07.793Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-03T11:14:44.911Z",
