@@ -9,7 +9,7 @@
       "vertical_hint": "b2b_gtm_and_lead_triage",
       "hits": 7,
       "qualified_leads": 4,
-      "zero_hit_runs": 125
+      "zero_hit_runs": 147
     },
     {
       "query": "zapier OR make migration n8n",
@@ -17,7 +17,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 155
+      "zero_hit_runs": 177
     },
     {
       "query": "n8n self-hosted queue mode webhook",
@@ -25,23 +25,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 119
-    },
-    {
-      "query": "n8n workflow error handling duplicate webhook payload",
-      "target_source": "all",
-      "vertical_hint": "b2b_gtm_and_lead_triage",
-      "hits": 0,
-      "qualified_leads": 0,
-      "zero_hit_runs": 0
-    },
-    {
-      "query": "migrate make.com to self-hosted n8n redis queue",
-      "target_source": "all",
-      "vertical_hint": "ecommerce_and_creators",
-      "hits": 0,
-      "qualified_leads": 0,
-      "zero_hit_runs": 0
+      "zero_hit_runs": 141
     }
   ],
   "winning_pitch_rules": [
