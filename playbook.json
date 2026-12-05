@@ -9,7 +9,7 @@
       "vertical_hint": "b2b_gtm_and_lead_triage",
       "hits": 7,
       "qualified_leads": 4,
-      "zero_hit_runs": 147
+      "zero_hit_runs": 174
     },
     {
       "query": "zapier OR make migration n8n",
@@ -17,7 +17,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 177
+      "zero_hit_runs": 204
     },
     {
       "query": "n8n self-hosted queue mode webhook",
@@ -25,7 +25,23 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 141
+      "zero_hit_runs": 168
+    },
+    {
+      "query": "\"n8n\" fix webhook error timeout",
+      "target_source": "all",
+      "vertical_hint": "ecommerce_and_creators",
+      "hits": 0,
+      "qualified_leads": 0,
+      "zero_hit_runs": 0
+    },
+    {
+      "query": "make.com to n8n migration error handler",
+      "target_source": "all",
+      "vertical_hint": "b2b_gtm_and_lead_triage",
+      "hits": 0,
+      "qualified_leads": 0,
+      "zero_hit_runs": 0
     }
   ],
   "winning_pitch_rules": [
@@ -285,5 +301,6 @@
   ],
   "distilled_company_rules": [
     "Consolidate recurring market friction (HMAC webhooks, Zapier bill-shock, idempotency) into reusable client blueprints rather than one-off custom scripts."
-  ]
+  ],
+  "_rawPresent": true
 }
