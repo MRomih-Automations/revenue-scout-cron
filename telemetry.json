@@ -24,7 +24,8 @@
     "opire_agent402-dev/agent402-toolkit_2",
     "n8n_333728",
     "n8n_333797",
-    "n8n_333783"
+    "n8n_333783",
+    "n8n_333841"
   ],
   "seen_n8n_topics": [
     329187,
@@ -41,16 +42,17 @@
     333089,
     333728,
     333797,
-    333783
+    333783,
+    333841
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-05T22:40:04.667Z",
-  "heartbeat_unix": 1796510404667,
+  "last_run_timestamp": "2026-12-05T23:34:20.577Z",
+  "heartbeat_unix": 1796513660577,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
-  "issues_scanned": 198,
-  "qualified_bounties_found": 0,
-  "last_bounty_title": "n8n Community #333783: Weekly Slack alert for new sales...",
+  "issues_scanned": 197,
+  "qualified_bounties_found": 1,
+  "last_bounty_title": "n8n Community #333841: Self-hosted 3.4.4 queue mode com...",
   "hn_scanned_hits": 47,
   "reddit_scanned_posts": 0,
   "query_stats": {
@@ -58,36 +60,36 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 7,
       "qualified_leads": 4,
-      "zero_hit_runs": 189,
-      "last_run_at": "2026-12-05T22:40:04.667Z"
+      "zero_hit_runs": 190,
+      "last_run_at": "2026-12-05T23:34:20.576Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 219,
-      "last_run_at": "2026-12-05T22:40:04.667Z"
+      "zero_hit_runs": 220,
+      "last_run_at": "2026-12-05T23:34:20.576Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
-      "hits": 6,
-      "qualified_leads": 4,
-      "zero_hit_runs": 175,
-      "last_run_at": "2026-12-05T22:40:04.667Z"
+      "hits": 7,
+      "qualified_leads": 5,
+      "zero_hit_runs": 0,
+      "last_run_at": "2026-12-05T23:34:20.576Z"
     },
     "\"n8n\" fix webhook error timeout": {
       "query": "\"n8n\" fix webhook error timeout",
-      "hits": 1,
-      "qualified_leads": 1,
-      "zero_hit_runs": 7,
-      "last_run_at": "2026-12-05T22:40:04.667Z"
+      "hits": 2,
+      "qualified_leads": 2,
+      "zero_hit_runs": 0,
+      "last_run_at": "2026-12-05T23:34:20.576Z"
     },
     "make.com to n8n migration error handler": {
       "query": "make.com to n8n migration error handler",
-      "hits": 0,
-      "qualified_leads": 0,
-      "zero_hit_runs": 15,
-      "last_run_at": "2026-12-05T22:40:04.667Z"
+      "hits": 1,
+      "qualified_leads": 1,
+      "zero_hit_runs": 0,
+      "last_run_at": "2026-12-05T23:34:20.576Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-05T09:43:30.873Z",
