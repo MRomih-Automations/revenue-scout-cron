@@ -69,29 +69,29 @@
       "last_run_at": "2026-12-05T09:23:42.443Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-04T09:57:51.369Z",
+  "last_ceo_brain_timestamp": "2026-12-05T09:43:30.873Z",
   "human_escalation_active": true,
-  "last_push_title": "Platform governance timers due: LinkedIn Content & Founder Outreach.",
+  "last_push_title": "Active deal follow-ups for kkrova and Justadude are due today (2026-12-05), requiring manual review ",
   "n8n_topics_scanned": 8,
-  "opire_rewards_scanned": 3,
+  "opire_rewards_scanned": 5,
   "hn_signals_scanned": 8,
   "templates_in_lead_magnet": 5,
   "active_governance_schedules": 6,
-  "active_dynamic_queries": 3,
+  "active_dynamic_queries": 5,
   "distilled_company_rules_count": 1,
   "active_experiment_status": "RUNNING",
   "open_deal_momentum": [
     {
       "id": "kkrova_airtable_gumroad_329131",
       "company": "Gumroad Store (kkrova)",
-      "heat_score": 78,
-      "urgency": "CRITICAL"
+      "heat_score": 72,
+      "urgency": "HOT"
     },
     {
       "id": "justadude_ai_browser_server_121069",
       "company": "Justadude (Personal AI Assistant)",
-      "heat_score": 55,
-      "urgency": "HOT"
+      "heat_score": 49,
+      "urgency": "WARM"
     }
   ],
   "north_star_pacing": {
@@ -113,7 +113,7 @@
     "github_repos": 0,
     "n8n_latest": 11
   },
-  "last_evolution_summary": "Pruned 2 zero-hit query(s): n8n workflow error handling duplicate webhook payload; migrate make.com to self-hosted n8n redis queue.",
+  "last_evolution_summary": "Added 2 new high-intent Scout queries targeting broken webhook timeouts and Make-to-n8n migration errors to expand pipeline volume without altering existing winning pitch structures.",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
     "proposals_sent": 4,
