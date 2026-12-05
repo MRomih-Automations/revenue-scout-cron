@@ -37,8 +37,8 @@
     333089
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-05T05:53:59.980Z",
-  "heartbeat_unix": 1796450039980,
+  "last_run_timestamp": "2026-12-05T06:57:29.507Z",
+  "heartbeat_unix": 1796453849507,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 196,
@@ -51,22 +51,22 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 7,
       "qualified_leads": 4,
-      "zero_hit_runs": 171,
-      "last_run_at": "2026-12-05T05:53:59.980Z"
+      "zero_hit_runs": 172,
+      "last_run_at": "2026-12-05T06:57:29.507Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 201,
-      "last_run_at": "2026-12-05T05:53:59.980Z"
+      "zero_hit_runs": 202,
+      "last_run_at": "2026-12-05T06:57:29.507Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 5,
       "qualified_leads": 3,
-      "zero_hit_runs": 165,
-      "last_run_at": "2026-12-05T05:53:59.980Z"
+      "zero_hit_runs": 166,
+      "last_run_at": "2026-12-05T06:57:29.507Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-04T09:57:51.369Z",
