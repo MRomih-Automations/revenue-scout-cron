@@ -92,9 +92,9 @@
       "last_run_at": "2026-12-06T09:20:32.805Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-05T09:43:30.873Z",
+  "last_ceo_brain_timestamp": "2026-12-06T09:44:04.827Z",
   "human_escalation_active": true,
-  "last_push_title": "Active deal follow-ups for kkrova and Justadude are due today (2026-12-05), requiring manual review ",
+  "last_push_title": "Active deal follow-ups for Gumroad Store (kkrova) (#329131) and Justadude (#121069) have elapsed and",
   "n8n_topics_scanned": 8,
   "opire_rewards_scanned": 5,
   "hn_signals_scanned": 8,
@@ -132,11 +132,11 @@
     "bottleneck_prescription": "Only 4 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
   },
   "study_sources_scanned": {
-    "hn": 9,
+    "hn": 7,
     "github_repos": 0,
     "n8n_latest": 11
   },
-  "last_evolution_summary": "Added 2 new high-intent Scout queries targeting broken webhook timeouts and Make-to-n8n migration errors to expand pipeline volume without altering existing winning pitch structures.",
+  "last_evolution_summary": "All active Scout search queries performing within target threshold (0 pruned).",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
     "proposals_sent": 4,
