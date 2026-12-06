@@ -77,6 +77,23 @@
         "https://www.linkedin.com/posts/sascha-seegebarth_what-if-your-n8n-workflow-could-speak-to-ugcPost-7534394587520630784-mM21/"
       ],
       "status": "PUBLISHED"
+    },
+    {
+      "id": "li_queue_mode_healthz_freeze_20261206",
+      "created_at": "2026-12-06T10:20:00Z",
+      "source": "dec6_authority_post",
+      "title": "Why Self-Hosted n8n Queue Mode Freezes Until /healthz Drops (Pruning, Pools & Concurrency Caps)",
+      "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7535284174195200000/",
+      "share_url": "https://www.linkedin.com/feed/update/urn:li:share:7535284171351490560/",
+      "first_comment_links": [
+        "https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit"
+      ],
+      "engaged_threads": [
+        "https://lnkd.in/p/euyDzzjy",
+        "https://lnkd.in/p/eCFxNBNR",
+        "https://lnkd.in/p/easR83YP"
+      ],
+      "status": "PUBLISHED"
     }
   ],
   "system_health_baselines": {
@@ -209,8 +226,8 @@
     "linkedin_outreach": {
       "name": "LinkedIn Content & Founder Outreach",
       "interval_days": 2,
-      "last_checked": "2026-12-04T12:35:00Z",
-      "next_due_at": "2026-12-06T12:35:00Z",
+      "last_checked": "2026-12-06T10:23:00Z",
+      "next_due_at": "2026-12-08T10:23:00Z",
       "description": "Every 48h publish staged demo post or send targeted founder connections in automation/AI spaces."
     },
     "github_lead_magnet_expansion": {
