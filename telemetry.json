@@ -32,7 +32,8 @@
     "n8n_333826",
     "n8n_334241",
     "n8n_334261",
-    "n8n_334306"
+    "n8n_334306",
+    "n8n_334310"
   ],
   "seen_n8n_topics": [
     329187,
@@ -55,11 +56,12 @@
     333826,
     334241,
     334261,
-    334306
+    334306,
+    334310
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-07T13:01:50.838Z",
-  "heartbeat_unix": 1796648510838,
+  "last_run_timestamp": "2026-12-07T14:30:36.094Z",
+  "heartbeat_unix": 1796653836094,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 196,
@@ -70,38 +72,38 @@
   "query_stats": {
     "\"n8n\" OR \"Make\" automation agency partner": {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
-      "hits": 9,
+      "hits": 10,
       "qualified_leads": 4,
-      "zero_hit_runs": 233,
-      "last_run_at": "2026-12-07T13:01:50.838Z"
+      "zero_hit_runs": 0,
+      "last_run_at": "2026-12-07T14:30:36.094Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
-      "hits": 4,
+      "hits": 5,
       "qualified_leads": 2,
-      "zero_hit_runs": 263,
-      "last_run_at": "2026-12-07T13:01:50.838Z"
+      "zero_hit_runs": 0,
+      "last_run_at": "2026-12-07T14:30:36.094Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
-      "hits": 8,
+      "hits": 9,
       "qualified_leads": 5,
-      "zero_hit_runs": 211,
-      "last_run_at": "2026-12-07T13:01:50.838Z"
+      "zero_hit_runs": 0,
+      "last_run_at": "2026-12-07T14:30:36.094Z"
     },
     "\"n8n\" fix webhook error timeout": {
       "query": "\"n8n\" fix webhook error timeout",
-      "hits": 3,
+      "hits": 4,
       "qualified_leads": 2,
-      "zero_hit_runs": 43,
-      "last_run_at": "2026-12-07T13:01:50.838Z"
+      "zero_hit_runs": 0,
+      "last_run_at": "2026-12-07T14:30:36.094Z"
     },
     "make.com to n8n migration error handler": {
       "query": "make.com to n8n migration error handler",
-      "hits": 2,
+      "hits": 3,
       "qualified_leads": 1,
-      "zero_hit_runs": 43,
-      "last_run_at": "2026-12-07T13:01:50.838Z"
+      "zero_hit_runs": 0,
+      "last_run_at": "2026-12-07T14:30:36.094Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-07T10:04:26.688Z",
