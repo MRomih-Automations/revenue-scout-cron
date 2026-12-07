@@ -9,7 +9,7 @@
       "vertical_hint": "b2b_gtm_and_lead_triage",
       "hits": 7,
       "qualified_leads": 4,
-      "zero_hit_runs": 203
+      "zero_hit_runs": 232
     },
     {
       "query": "zapier OR make migration n8n",
@@ -17,7 +17,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 3,
       "qualified_leads": 2,
-      "zero_hit_runs": 233
+      "zero_hit_runs": 262
     },
     {
       "query": "n8n self-hosted queue mode webhook",
@@ -25,7 +25,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 7,
       "qualified_leads": 5,
-      "zero_hit_runs": 181
+      "zero_hit_runs": 210
     },
     {
       "query": "\"n8n\" fix webhook error timeout",
@@ -33,7 +33,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 2,
       "qualified_leads": 2,
-      "zero_hit_runs": 13
+      "zero_hit_runs": 42
     },
     {
       "query": "make.com to n8n migration error handler",
@@ -41,14 +41,14 @@
       "vertical_hint": "b2b_gtm_and_lead_triage",
       "hits": 1,
       "qualified_leads": 1,
-      "zero_hit_runs": 13
+      "zero_hit_runs": 42
     }
   ],
   "winning_pitch_rules": [
     "For buyers mentioning broken production webhooks, silent sync drops, or unreliable past freelancers, lead with the $150 fixed 48-hour Credited Diagnostic Audit (100% credited toward full build).",
     "For Zapier or Make bill-shock migration threads, quantify task-cost savings on self-hosted n8n queue mode (Redis + worker containers) paired with HMAC SHA-256 verification and idempotency keys.",
     "For digital/marketing agency partners seeking white-label automation capacity, emphasize Follow-the-Sun UTC+2 turnaround, NDA readiness, and reusable sub-workflow error handlers ($45–$65/hr).",
-    "For autonomous AI agent infrastructure and stateful backend orchestration seekers, highlight secure code sandboxes, headless email routing, and Postgres locking for n8n booking bots.",
+    "For autonomous AI agent infrastructure and stateful backend orchestration seekers, highlight secure code sandboxes, headless email routing, and Postgres locking for n8n booking bots with strict human-in-the-loop approvals.",
     "For stateful n8n booking bot and reservation race-condition inquiries, emphasize atomic Postgres locking, idempotent webhook routing, and bulletproof state management to prevent human-AI cross-talk.",
     "Every proposal and outreach note must cite github.com/MRomih-Automations/n8n-ai-lead-triage-kit and contra.com/mohamed_romih_jj5w3q2x, and sign strictly as 'Mohamed Romih | MRomih Automations'.",
     "On public community forums like Make.com, verify account health and avoid triggers that cause moderation holds to ensure instant pitch visibility before threads saturate with competitors."
@@ -301,5 +301,6 @@
   ],
   "distilled_company_rules": [
     "Consolidate recurring market friction (HMAC webhooks, Zapier bill-shock, idempotency) into reusable client blueprints rather than one-off custom scripts."
-  ]
+  ],
+  "_rawPresent": true
 }
