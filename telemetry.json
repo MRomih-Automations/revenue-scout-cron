@@ -96,9 +96,9 @@
       "last_run_at": "2026-12-07T09:59:21.135Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-06T09:44:04.827Z",
+  "last_ceo_brain_timestamp": "2026-12-07T10:04:26.688Z",
   "human_escalation_active": true,
-  "last_push_title": "Active deal follow-ups for Gumroad Store (kkrova) (#329131) and Justadude (#121069) have elapsed and",
+  "last_push_title": "High-intent community lead #332530 ('Looking for an automation engineer: n8n booking bot & stateful ",
   "n8n_topics_scanned": 8,
   "opire_rewards_scanned": 5,
   "hn_signals_scanned": 8,
@@ -111,13 +111,13 @@
     {
       "id": "kkrova_airtable_gumroad_329131",
       "company": "Gumroad Store (kkrova)",
-      "heat_score": 72,
+      "heat_score": 64,
       "urgency": "HOT"
     },
     {
       "id": "justadude_ai_browser_server_121069",
       "company": "Justadude (Personal AI Assistant)",
-      "heat_score": 49,
+      "heat_score": 41,
       "urgency": "WARM"
     }
   ],
@@ -140,7 +140,7 @@
     "github_repos": 0,
     "n8n_latest": 11
   },
-  "last_evolution_summary": "All active Scout search queries performing within target threshold (0 pruned).",
+  "last_evolution_summary": "Existing search queries are performing well with zero dead queries to prune and 5 active high-intent queries capturing stateful n8n and migration demand, so no new queries are added.",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
     "proposals_sent": 4,
