@@ -111,9 +111,9 @@
       "last_run_at": "2026-12-08T08:44:05.724Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-07T10:04:26.688Z",
-  "human_escalation_active": true,
-  "last_push_title": "High-intent community lead #332530 ('Looking for an automation engineer: n8n booking bot & stateful ",
+  "last_ceo_brain_timestamp": "2026-12-08T09:58:18.228Z",
+  "human_escalation_active": false,
+  "last_push_title": "Autonomous Standby",
   "n8n_topics_scanned": 8,
   "opire_rewards_scanned": 5,
   "hn_signals_scanned": 8,
@@ -122,20 +122,7 @@
   "active_dynamic_queries": 5,
   "distilled_company_rules_count": 1,
   "active_experiment_status": "RUNNING",
-  "open_deal_momentum": [
-    {
-      "id": "kkrova_airtable_gumroad_329131",
-      "company": "Gumroad Store (kkrova)",
-      "heat_score": 64,
-      "urgency": "HOT"
-    },
-    {
-      "id": "justadude_ai_browser_server_121069",
-      "company": "Justadude (Personal AI Assistant)",
-      "heat_score": 41,
-      "urgency": "WARM"
-    }
-  ],
+  "open_deal_momentum": [],
   "north_star_pacing": {
     "target_monthly_usd": 3000,
     "total_revenue_usd": 0,
@@ -151,11 +138,11 @@
     "bottleneck_prescription": "Only 4 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
   },
   "study_sources_scanned": {
-    "hn": 7,
+    "hn": 8,
     "github_repos": 0,
     "n8n_latest": 11
   },
-  "last_evolution_summary": "Existing search queries are performing well with zero dead queries to prune and 5 active high-intent queries capturing stateful n8n and migration demand, so no new queries are added.",
+  "last_evolution_summary": "All 5 existing Scout queries are highly active and yielding qualified leads, requiring zero query substitutions while further tightening pitch angles around stateful database locking and queue-mode reliability.",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
     "proposals_sent": 4,
