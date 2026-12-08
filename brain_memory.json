@@ -94,6 +94,23 @@
         "https://lnkd.in/p/easR83YP"
       ],
       "status": "PUBLISHED"
+    },
+    {
+      "id": "li_zero_downtime_migration_20261208",
+      "created_at": "2026-12-08T10:25:55Z",
+      "source": "dec8_authority_post",
+      "title": "Zero-Downtime Zapier/Make-to-n8n Migrations (Shadow Parallel Mode, Parity Diffing & Idempotent Upserts)",
+      "post_url": "https://www.linkedin.com/posts/mohamed-romih-40a276452_n8n-automation-revops-share-7536010834167316481-tRdm/",
+      "activity_urn": "urn:li:activity:7536010835522015233",
+      "first_comment_links": [
+        "https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit"
+      ],
+      "engaged_threads": [
+        "https://www.linkedin.com/posts/benson-gitu-241b30449_i-clicked-the-same-approve-link-twice-in-share-7534795363275386880-_ku7/",
+        "https://www.linkedin.com/posts/mananasim_software-is-never-done-ugcPost-7535684416770043904-f50G/",
+        "https://www.linkedin.com/posts/harish-hona_n8n-crm-marketingops-share-7535188323926020096-htbL/"
+      ],
+      "status": "PUBLISHED"
     }
   ],
   "system_health_baselines": {
@@ -226,8 +243,8 @@
     "linkedin_outreach": {
       "name": "LinkedIn Content & Founder Outreach",
       "interval_days": 2,
-      "last_checked": "2026-12-06T10:23:00Z",
-      "next_due_at": "2026-12-08T10:23:00Z",
+      "last_checked": "2026-12-08T10:25:55Z",
+      "next_due_at": "2026-12-10T10:25:55Z",
       "description": "Every 48h publish staged demo post or send targeted founder connections in automation/AI spaces."
     },
     "github_lead_magnet_expansion": {
