@@ -646,33 +646,6 @@
       "rationale": "High commercial demand based on client inquiries and duplicate forum posts; existing open-source lead magnet repo is operational and serves as a strong funnel anchor."
     },
     {
-      "timestamp": "2026-12-01T11:11:45.847Z",
-      "opportunity": "Stateful n8n Booking & CRM Sync Engine",
-      "demand_score": 96,
-      "estimated_value_usd": 2000,
-      "build_effort_hours": 6,
-      "decision": "PURSUE_OUTREACH",
-      "rationale": "High-intent community lead #332530 explicitly requests advanced Postgres-backed booking orchestration, perfectly matching our enterprise architecture stack."
-    },
-    {
-      "timestamp": "2026-12-02T11:06:19.693Z",
-      "opportunity": "Stateful n8n Booking & CRM Sync Engine",
-      "demand_score": 96,
-      "estimated_value_usd": 2000,
-      "build_effort_hours": 6,
-      "decision": "PURSUE_OUTREACH",
-      "rationale": "High-intent community lead #332530 explicitly requests advanced Postgres-backed booking orchestration, perfectly matching our enterprise architecture stack."
-    },
-    {
-      "timestamp": "2026-12-03T11:14:28.492Z",
-      "opportunity": "Stateful n8n Booking & CRM Sync Engine (#332530)",
-      "demand_score": 96,
-      "estimated_value_usd": 2000,
-      "build_effort_hours": 6,
-      "decision": "PURSUE_OUTREACH",
-      "rationale": "High-intent community lead #332530 explicitly requests advanced Postgres-backed booking orchestration and stateful agent handoffs, perfectly matching our newly minted Postgres booking blueprint and enterprise architecture stack."
-    },
-    {
       "timestamp": "2026-12-04T09:57:47.657Z",
       "opportunity": "Gumroad to Airtable Sales & Customer Sync Kit",
       "demand_score": 92,
@@ -680,33 +653,6 @@
       "build_effort_hours": 3,
       "decision": "STANDBY",
       "rationale": "High commercial demand based on client inquiries; optimal next template addition."
-    },
-    {
-      "timestamp": "2026-12-05T09:43:27.230Z",
-      "opportunity": "Stateful n8n Booking & CRM Sync Engine (#332530)",
-      "demand_score": 96,
-      "estimated_value_usd": 2000,
-      "build_effort_hours": 6,
-      "decision": "PURSUE_OUTREACH",
-      "rationale": "High-intent community lead #332530 explicitly requests advanced Postgres-backed booking orchestration and stateful agent handoffs, perfectly matching our newly minted Postgres booking blueprint and enterprise architecture stack."
-    },
-    {
-      "timestamp": "2026-12-06T09:44:03.943Z",
-      "opportunity": "Stateful n8n Booking & CRM Sync Engine (#332530)",
-      "demand_score": 96,
-      "estimated_value_usd": 2000,
-      "build_effort_hours": 6,
-      "decision": "PURSUE_OUTREACH",
-      "rationale": "High-intent community lead #332530 explicitly requests advanced Postgres-backed booking orchestration and stateful agent handoffs, perfectly matching our newly minted Postgres booking blueprint and enterprise architecture stack."
-    },
-    {
-      "timestamp": "2026-12-07T10:04:20.696Z",
-      "opportunity": "Stateful n8n Booking & CRM Sync Engine (#332530)",
-      "demand_score": 96,
-      "estimated_value_usd": 2000,
-      "build_effort_hours": 6,
-      "decision": "PURSUE_OUTREACH",
-      "rationale": "High-intent community lead #332530 explicitly requests advanced Postgres-backed booking orchestration and stateful agent handoffs, perfectly matching our newly minted Postgres booking blueprint and enterprise architecture stack."
     },
     {
       "timestamp": "2026-12-08T09:58:01.512Z",

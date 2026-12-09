@@ -33,6 +33,8 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GH_PAT = process.env.GH_PAT || process.env.GITHUB_TOKEN;
 // Disable public LinkedIn post staging & alerts while keeping direct founder outreach schedules active.
 const ENABLE_LINKEDIN_POST_STAGING = false;
+const ENABLE_OPIRE_BOUNTIES = false;
+const ENABLE_ALGORA_BOUNTIES = false;
 
 function escapeHtml(text) {
   if (!text) return '';
@@ -470,9 +472,131 @@ async function fetchTelemetry() {
   return { status: 'NEW' };
 }
 
-function isGenuineN8nJob(t) {
+function isTransientNetworkError(err, depth = 0) {
+  if (!err || depth > 3) return false;
+  const transientCodes = new Set([
+    'ETIMEDOUT',
+    'ECONNRESET',
+    'ENETUNREACH',
+    'EAI_AGAIN',
+    'ECONNREFUSED',
+    'UND_ERR_CONNECT_TIMEOUT',
+    'UND_ERR_HEADERS_TIMEOUT',
+    'UND_ERR_SOCKET'
+  ]);
+  if (err.name === 'AggregateError' || err.name === 'TimeoutError' || err.name === 'AbortError') {
+    return true;
+  }
+  if (err.code && transientCodes.has(err.code)) {
+    return true;
+  }
+  if (/ETIMEDOUT|AggregateError|timed out|timeout|socket hang up|fetch failed/i.test(String(err.message || ''))) {
+    return true;
+  }
+  if (err.cause && isTransientNetworkError(err.cause, depth + 1)) {
+    return true;
+  }
+  if (Array.isArray(err.errors)) {
+    return err.errors.some(sub => isTransientNetworkError(sub, depth + 1));
+  }
+  return false;
+}
+
+async function fetchWithRetry(url, options = {}, retryOpts = {}) {
+  const timeoutMs = retryOpts.timeoutMs ?? 10000;
+  const maxRetries = retryOpts.maxRetries ?? 1;
+  const retryDelayMs = retryOpts.retryDelayMs ?? 1200;
+  const retryOn5xx = retryOpts.retryOn5xx ?? String(url).includes('api.github.com');
+  const label = retryOpts.label || url;
+  const fetchImpl = retryOpts.fetchImpl || fetch;
+
+  let lastErr;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const reqOptions = { ...options };
+    if (!reqOptions.signal && timeoutMs > 0) {
+      reqOptions.signal = AbortSignal.timeout(timeoutMs);
+    }
+    try {
+      const res = await fetchImpl(url, reqOptions);
+      if (attempt < maxRetries && retryOn5xx && res && res.status >= 500 && res.status < 600) {
+        if (res.body && typeof res.body.cancel === 'function') {
+          await res.body.cancel().catch(() => {});
+        }
+        console.warn(`[NetworkRetry] ${label} returned HTTP ${res.status}; retrying once in ${retryDelayMs}ms...`);
+        await new Promise(r => setTimeout(r, retryDelayMs));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxRetries && isTransientNetworkError(err)) {
+        console.warn(`[NetworkRetry] ${label} failed (${err.message || err}); retrying once in ${retryDelayMs}ms...`);
+        await new Promise(r => setTimeout(r, retryDelayMs));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
+function getSkippedOrClosedTopicIds(memory) {
+  const ids = new Set([941, 332530]);
+  if (!memory || typeof memory !== 'object') return ids;
+
+  for (const skipped of (memory.skipped_leads || [])) {
+    for (const url of (skipped.urls || [])) {
+      const m = String(url).match(/community\.(?:n8n\.io|make\.com)\/t\/(?:[^/]+\/)?(\d+)/i);
+      if (m) ids.add(parseInt(m[1], 10));
+    }
+  }
+
+  for (const deal of (memory.active_deal_pipeline || [])) {
+    const status = String(deal?.status || '').toUpperCase();
+    if (status.startsWith('CLOSED') || status.startsWith('WON') || status === 'LOST') {
+      const m = String(deal?.source_url || '').match(/community\.(?:n8n\.io|make\.com)\/t\/(?:[^/]+\/)?(\d+)/i);
+      if (m) ids.add(parseInt(m[1], 10));
+    }
+  }
+  return ids;
+}
+
+function hasDiscourseTemplateOrShowcaseMarker(topic) {
+  if (!topic) return false;
+  const title = String(topic.title || '');
+  if (
+    /\[\s*(?:templates?|showcase|showcases|tutorials?|guides?|built[- ]with[- ](?:n8n|make)|made[- ]with[- ](?:n8n|make)|open[- ]?source|free[- ]?template)\s*\]/i.test(title) ||
+    /#(?:template|templates|showcase|tutorial|tutorials)\b/i.test(title)
+  ) {
+    return true;
+  }
+
+  const rawTags = Array.isArray(topic.tags) ? topic.tags : [];
+  for (const tag of rawTags) {
+    const tagStr = (typeof tag === 'string' ? tag : (tag?.name || tag?.slug || '')).trim().toLowerCase();
+    if (!tagStr) continue;
+    if (/(?:^|[-_ ])(?:templates?|showcase|showcases|tutorials?|guides?|built[-_ ]with[-_ ](?:n8n|make)|made[-_ ]with[-_ ](?:n8n|make)|tips[-_ ]and[-_ ]tricks|show[-_ ]and[-_ ]tell|share[-_ ]workflow|workflow[-_ ]template|open[-_ ]source)(?:$|[-_ ])/i.test(tagStr)) {
+      return true;
+    }
+  }
+
+  const hasHiringIntent = /\b(hiring|looking to hire|paid help|need paid|willing to pay|budget|freelancer|contractor|agency partner)\b|\[\s*hiring\s*\]/i.test(title);
+  const isShowcaseTitle = /\b(why i built|sharing (?:a|an|my)|i built (?:a|an|this)|built with (?:n8n|make)|made with (?:n8n|make)|tutorial|showcase|open[- ]source|check out my (?:repo|workflow|tool))\b/i.test(title);
+  return isShowcaseTitle && !hasHiringIntent;
+}
+
+function isClosedOrArchivedDiscourseTopic(topic) {
+  if (!topic) return true;
+  if (topic.pinned === true || topic.closed === true || topic.archived === true) return true;
+  return /\[(closed|filled|expired|hired)\]/i.test(String(topic.title || ''));
+}
+
+function isGenuineN8nJob(t, memory = null) {
   if (!t || !t.title) return false;
-  if (t.id === 941 || t.pinned === true) return false;
+  if (isClosedOrArchivedDiscourseTopic(t)) return false;
+  const skippedIds = getSkippedOrClosedTopicIds(memory);
+  if (t.id && skippedIds.has(Number(t.id))) return false;
+  if (hasDiscourseTemplateOrShowcaseMarker(t)) return false;
   const lower = t.title.toLowerCase();
   if (lower.includes('guidelines') || lower.includes('about the jobs category')) return false;
   if (
@@ -487,37 +611,48 @@ function isGenuineN8nJob(t) {
   return true;
 }
 
-async function fetchN8nJobs() {
+async function fetchN8nJobs(memory = null) {
+  const skippedIds = getSkippedOrClosedTopicIds(memory);
   try {
-    const res = await fetch('https://community.n8n.io/c/jobs/13.json', {
+    const res = await fetchWithRetry('https://community.n8n.io/c/jobs/13.json', {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MRomih-CEO-Brain/2.0' }
-    });
+    }, { timeoutMs: 10000, maxRetries: 1, label: 'n8n Community jobs feed' });
     if (!res.ok) return [];
     const data = await res.json();
     const topics = data?.topic_list?.topics || [];
-    const genuine = topics.filter(isGenuineN8nJob).slice(0, 8);
+    const genuine = topics.filter(t => isGenuineN8nJob(t, memory)).slice(0, 8);
 
     // Fetch full post text for top candidate topics
     const enriched = [];
     for (const t of genuine) {
+      let fullData = null;
       let fullText = '';
       try {
-        const fullRes = await fetch(`https://community.n8n.io/t/${t.id}.json`, {
+        const fullRes = await fetchWithRetry(`https://community.n8n.io/t/${t.id}.json`, {
           headers: { 'User-Agent': 'Mozilla/5.0 MRomih-CEO-Brain/2.0' }
-        });
-        if (fullRes.ok) {
-          const fullData = await fullRes.json();
-          if (fullData.archived === true || /\[(closed|filled|expired|hired)\]/i.test(fullData.title)) {
-            continue;
-          }
-          const rawCooked = fullData.post_stream?.posts?.[0]?.cooked || '';
-          fullText = rawCooked.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        }, { timeoutMs: 10000, maxRetries: 1, label: `n8n Community topic #${t.id}` });
+        if (!fullRes.ok) continue;
+        fullData = await fullRes.json();
+        if (
+          !fullData ||
+          isClosedOrArchivedDiscourseTopic(fullData) ||
+          hasDiscourseTemplateOrShowcaseMarker(fullData) ||
+          skippedIds.has(Number(fullData.id || t.id))
+        ) {
+          continue;
         }
-      } catch (e) {}
+        const rawCooked = fullData.post_stream?.posts?.[0]?.cooked || '';
+        fullText = rawCooked.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (/position (?:has been )?filled|no longer accepting|closed for applications/i.test(fullText)) {
+          continue;
+        }
+      } catch (e) {
+        continue;
+      }
 
       enriched.push({
         id: t.id,
-        title: t.title,
+        title: fullData.title || t.title,
         created_at: t.created_at,
         views: t.views,
         posts_count: t.posts_count,
@@ -533,10 +668,13 @@ async function fetchN8nJobs() {
 }
 
 async function fetchOpireRewards() {
+  if (!ENABLE_OPIRE_BOUNTIES) {
+    return [];
+  }
   try {
-    const res = await fetch('https://api.opire.dev/rewards', {
+    const res = await fetchWithRetry('https://api.opire.dev/rewards', {
       headers: { 'User-Agent': 'Mozilla/5.0 MRomih-CEO-Brain/2.0' }
-    });
+    }, { timeoutMs: 10000, maxRetries: 1, label: 'Opire rewards API' });
     if (!res.ok) return [];
     const data = await res.json();
     if (!Array.isArray(data)) return [];
@@ -587,14 +725,26 @@ async function fetchRepoTemplates() {
   if (GH_PAT) headers['Authorization'] = 'token ' + GH_PAT;
 
   try {
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/templates`, { headers });
+    const res = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repo}/contents/templates`, { headers }, {
+      timeoutMs: 10000,
+      maxRetries: 1,
+      retryDelayMs: 1200,
+      retryOn5xx: true,
+      label: 'GitHub repo templates GET'
+    });
     if (res.ok) {
       const items = await res.json();
       if (Array.isArray(items)) {
         return items.filter(i => i.type === 'dir').map(i => i.name);
       }
     }
-    const rootRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents`, { headers });
+    const rootRes = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repo}/contents`, { headers }, {
+      timeoutMs: 10000,
+      maxRetries: 1,
+      retryDelayMs: 1200,
+      retryOn5xx: true,
+      label: 'GitHub repo root contents GET'
+    });
     if (rootRes.ok) {
       const rootItems = await rootRes.json();
       if (Array.isArray(rootItems)) {
@@ -776,50 +926,79 @@ async function commitGitHubFile(repo, filePath, contentStr, commitMessage) {
     return false;
   }
   const owner = 'MRomih-Automations';
+  const ghHeaders = {
+    'Authorization': 'token ' + GH_PAT,
+    'User-Agent': 'CEO-Brain-Builder',
+    'Accept': 'application/vnd.github.v3+json'
+  };
 
-  try {
-    let sha = null;
-    const existingRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`, {
-      headers: {
-        'Authorization': 'token ' + GH_PAT,
-        'User-Agent': 'CEO-Brain-Builder',
-        'Accept': 'application/vnd.github.v3+json'
+  let lastSummary = `Exception committing ${owner}/${repo}/${filePath}`;
+  let lastDetails = '';
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      let sha = null;
+      const existingRes = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`, {
+        headers: ghHeaders
+      }, { timeoutMs: 15000, maxRetries: 1, retryDelayMs: 1200, retryOn5xx: true, label: `GitHub GET ${repo}/${filePath}` });
+      if (existingRes.ok) {
+        const existing = await existingRes.json();
+        sha = existing.sha;
+      } else if (existingRes.status !== 404) {
+        const errText = await existingRes.text().catch(() => '');
+        lastSummary = `Failed reading ${owner}/${repo}/${filePath} (HTTP ${existingRes.status})`;
+        lastDetails = errText;
+        if (attempt < 2 && existingRes.status >= 500) {
+          await new Promise(r => setTimeout(r, 1200));
+          continue;
+        }
+        await sendHealthAlert('GitHub Contents API (Brain)', lastSummary, lastDetails);
+        return false;
       }
-    });
-    if (existingRes.ok) {
-      const existing = await existingRes.json();
-      sha = existing.sha;
-    }
 
-    const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`, {
-      method: 'PUT',
-      headers: {
-        'Authorization': 'token ' + GH_PAT,
-        'User-Agent': 'CEO-Brain-Builder',
-        'Accept': 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        message: commitMessage,
-        content: Buffer.from(contentStr).toString('base64'),
-        sha: sha || undefined
-      })
-    });
+      const putRes = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`, {
+        method: 'PUT',
+        headers: {
+          ...ghHeaders,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: commitMessage,
+          content: Buffer.from(contentStr).toString('base64'),
+          sha: sha || undefined
+        })
+      }, { timeoutMs: 15000, maxRetries: 1, retryDelayMs: 1200, retryOn5xx: true, label: `GitHub PUT ${repo}/${filePath}` });
 
-    if (putRes.ok) {
-      console.log(`✅ [GitHub Commit] Committed ${filePath} to ${owner}/${repo}`);
-      return true;
-    } else {
-      const err = await putRes.text();
+      if (putRes.ok) {
+        console.log(`✅ [GitHub Commit] Committed ${filePath} to ${owner}/${repo}`);
+        return true;
+      }
+
+      const err = await putRes.text().catch(() => '');
+      lastSummary = `Failed committing ${owner}/${repo}/${filePath} (HTTP ${putRes.status})`;
+      lastDetails = err;
+      const retryablePut = putRes.status === 409 || putRes.status === 422 || (putRes.status >= 500 && putRes.status < 600);
+      if (retryablePut && attempt < 2) {
+        console.warn(`[GitHub Commit] Transient PUT HTTP ${putRes.status} for ${filePath}; retrying with fresh SHA...`);
+        await new Promise(r => setTimeout(r, 1200));
+        continue;
+      }
       console.warn(`[GitHub Commit] Failed to commit ${filePath} to ${repo}: ${err}`);
-      await sendHealthAlert('GitHub Contents API (Brain)', `Failed committing ${owner}/${repo}/${filePath} (HTTP ${putRes.status})`, err);
+      await sendHealthAlert('GitHub Contents API (Brain)', lastSummary, lastDetails);
       return false;
+    } catch (err) {
+      lastSummary = `Exception committing ${owner}/${repo}/${filePath}`;
+      lastDetails = err.stack || err.message;
+      console.error(`[GitHub Commit] Error committing ${filePath} to ${repo} (attempt ${attempt}/2):`, err.message);
+      if (attempt < 2 && isTransientNetworkError(err)) {
+        await new Promise(r => setTimeout(r, 1200));
+        continue;
+      }
     }
-  } catch (err) {
-    console.error(`[GitHub Commit] Error committing ${filePath} to ${repo}:`, err.message);
-    await sendHealthAlert('GitHub Contents API (Brain)', `Exception committing ${owner}/${repo}/${filePath}`, err.stack || err.message);
-    return false;
   }
+
+  await sendHealthAlert('GitHub Contents API (Brain)', lastSummary, lastDetails);
+  return false;
 }
 
 async function commitLeadMagnetFile(filePath, contentStr, commitMessage) {
@@ -1246,10 +1425,9 @@ async function studyExternalMarketSignals(memory, n8nJobs = []) {
       'Accept': 'application/vnd.github.v3+json'
     };
     if (GH_PAT) ghHeaders['Authorization'] = 'token ' + GH_PAT;
-    const res = await fetch('https://api.github.com/search/repositories?q=(topic:n8n+OR+topic:ai-agent)&sort=updated&order=desc&per_page=10', {
-      headers: ghHeaders,
-      signal: AbortSignal.timeout(10000)
-    });
+    const res = await fetchWithRetry('https://api.github.com/search/repositories?q=(topic:n8n+OR+topic:ai-agent)&sort=updated&order=desc&per_page=10', {
+      headers: ghHeaders
+    }, { timeoutMs: 10000, maxRetries: 1, retryDelayMs: 1200, retryOn5xx: true, label: 'Brain GitHub repo search' });
     if (res.ok) {
       const data = await res.json();
       for (const r of (data?.items || []).slice(0, 8)) {
@@ -1269,15 +1447,23 @@ async function studyExternalMarketSignals(memory, n8nJobs = []) {
   }
 
   // 3. n8n Community latest topics
+  const skippedIds = getSkippedOrClosedTopicIds(memory);
   try {
-    const res = await fetch('https://community.n8n.io/latest.json', {
-      headers: { 'User-Agent': 'MRomihAutomations-Brain/1.0' },
-      signal: AbortSignal.timeout(10000)
-    });
+    const res = await fetchWithRetry('https://community.n8n.io/latest.json', {
+      headers: { 'User-Agent': 'MRomihAutomations-Brain/1.0' }
+    }, { timeoutMs: 10000, maxRetries: 1, label: 'Brain n8n latest feed' });
     if (res.ok) {
       const data = await res.json();
       for (const t of (data?.topic_list?.topics || []).slice(0, 12)) {
-        if (!t || !t.id || t.pinned) continue;
+        if (
+          !t ||
+          !t.id ||
+          isClosedOrArchivedDiscourseTopic(t) ||
+          hasDiscourseTemplateOrShowcaseMarker(t) ||
+          skippedIds.has(Number(t.id))
+        ) {
+          continue;
+        }
         n8nLatest.push({
           id: t.id,
           title: t.title,
@@ -1735,10 +1921,9 @@ async function evaluateSelfCapabilities(memory, playbook, telemetry, pacing) {
       'Accept': 'application/vnd.github.v3+json'
     };
     if (GH_PAT) ghHeaders['Authorization'] = 'token ' + GH_PAT;
-    const bpRes = await fetch('https://api.github.com/repos/MRomih-Automations/revenue-engine/contents/blueprints', {
-      headers: ghHeaders,
-      signal: AbortSignal.timeout(8000)
-    });
+    const bpRes = await fetchWithRetry('https://api.github.com/repos/MRomih-Automations/revenue-engine/contents/blueprints', {
+      headers: ghHeaders
+    }, { timeoutMs: 8000, maxRetries: 1, retryDelayMs: 1200, retryOn5xx: true, label: 'Brain GitHub blueprints GET' });
     if (bpRes.ok) {
       const items = await bpRes.json();
       if (Array.isArray(items)) {
@@ -2302,6 +2487,52 @@ async function run() {
   }
 
   if (isDryRun) {
+    const opireDry = await fetchOpireRewards();
+    const skip332530 = isGenuineN8nJob({ id: 332530, title: 'Looking for an automation engineer' }, memory);
+    const skipClosed = isGenuineN8nJob({ id: 999101, title: 'Hiring n8n expert ($600)', closed: true }, memory);
+    const skipTemplate = isGenuineN8nJob({ id: 999102, title: '[Template] Zapier to n8n lead triage' }, memory);
+    const skipShowcaseTag = isGenuineN8nJob({ id: 999103, title: 'Make.com webhook helper', tags: ['showcase'] }, memory);
+    const skipTutorialTag = isGenuineN8nJob({ id: 999105, title: 'Webhook sync guide', tags: ['tutorial'] }, memory);
+    const keepRealJob = isGenuineN8nJob({ id: 999104, title: 'Need Make to n8n webhook repair ($500)', closed: false, tags: ['help'] }, memory);
+    const hasActive332530Roi = (memory.roi_calculations || []).some(r => /#?332530\b/.test(`${r.opportunity || ''} ${r.rationale || ''}`));
+
+    let gh502Attempts = 0;
+    const gh502Res = await fetchWithRetry('https://api.github.com/repos/MRomih-Automations/revenue-scout-cron/contents/telemetry.json', {
+      method: 'PUT'
+    }, {
+      timeoutMs: 1000,
+      maxRetries: 1,
+      retryDelayMs: 5,
+      label: 'brain-dry-run-gh-502',
+      fetchImpl: async () => {
+        gh502Attempts++;
+        if (gh502Attempts === 1) return { ok: false, status: 502 };
+        return { ok: true, status: 200 };
+      }
+    });
+    let gh404Attempts = 0;
+    const gh404Res = await fetchWithRetry('https://api.github.com/repos/MRomih-Automations/revenue-scout-cron/contents/telemetry.json', {}, {
+      timeoutMs: 1000,
+      maxRetries: 1,
+      retryDelayMs: 5,
+      label: 'brain-dry-run-gh-404',
+      fetchImpl: async () => {
+        gh404Attempts++;
+        return { ok: false, status: 404 };
+      }
+    });
+
+    if (
+      ENABLE_OPIRE_BOUNTIES || ENABLE_ALGORA_BOUNTIES || opireDry.length !== 0 ||
+      skip332530 || skipClosed || skipTemplate || skipShowcaseTag || skipTutorialTag || !keepRealJob ||
+      hasActive332530Roi ||
+      gh502Attempts !== 2 || !gh502Res.ok || gh404Attempts !== 1 || gh404Res.status !== 404
+    ) {
+      throw new Error(
+        `Brain hygiene self-check failed: opire=${opireDry.length}, skip332530=${skip332530}, skipClosed=${skipClosed}, skipTemplate=${skipTemplate}, skipShowcaseTag=${skipShowcaseTag}, skipTutorialTag=${skipTutorialTag}, keepRealJob=${keepRealJob}, active332530Roi=${hasActive332530Roi}, gh502Attempts=${gh502Attempts}, gh404Attempts=${gh404Attempts}`
+      );
+    }
+
     const governance = evaluateGovernanceSchedules(memory, []);
     const pacing = evaluateNorthStarPacing(memory);
     const dealMomentum = scoreDealMomentum(memory);
@@ -2333,7 +2564,7 @@ async function run() {
 
   const telemetry = await fetchTelemetry();
   const healthAudit = await auditSystemHealthBaselines(memory, telemetry);
-  const n8nJobs = await fetchN8nJobs();
+  const n8nJobs = await fetchN8nJobs(memory);
   const opireBounties = await fetchOpireRewards();
   const hnHits = await fetchHnHits();
   const repoTemplates = await fetchRepoTemplates();
@@ -2398,8 +2629,7 @@ ${Object.entries(governance.scheduleStatus).map(([k, s]) => s.paused
 Live Feeds Aggregated:
 - n8n Community Jobs (${n8nJobs.length} active topics):
 ${n8nJobs.slice(0, 4).map(j => `  * [ID ${j.id}] "${j.title}" (${j.views} views, ${j.url})\n    Snippet: ${j.body_snippet || 'N/A'}`).join('\n') || '  * None'}
-- Opire USD Bounties (${opireBounties.length} active):
-${opireBounties.slice(0, 3).map(b => `  * ${b.amount} - ${b.issue_url}`).join('\n') || '  * None'}
+${ENABLE_OPIRE_BOUNTIES ? `- Opire USD Bounties (${opireBounties.length} active):\n${opireBounties.slice(0, 3).map(b => `  * ${b.amount} - ${b.issue_url}`).join('\n') || '  * None'}` : '- Opire/Algora USD Bounties: Muted / Disabled (low-ROI filter active)'}
 - Hacker News Automation Discussions (${hnHits.length} items):
 ${hnHits.slice(0, 3).map(h => `  * [${h.query}] ${h.author}: ${h.snippet}`).join('\n') || '  * None'}
 

@@ -52,6 +52,8 @@ const GH_PAT = process.env.GH_PAT || process.env.GITHUB_TOKEN;
 const REDDIT_CLIENT_ID = process.env.REDDIT_CLIENT_ID;
 const REDDIT_CLIENT_SECRET = process.env.REDDIT_CLIENT_SECRET;
 const REDDIT_USER_AGENT = process.env.REDDIT_USER_AGENT || 'linux:MRomihAutomations-RevenueScout:v2.0 (by /u/MRomihAutomations)';
+const ENABLE_ALGORA_BOUNTIES = false;
+const ENABLE_OPIRE_BOUNTIES = false;
 
 function escapeHtml(text) {
   if (!text) return '';
@@ -237,11 +239,18 @@ function finalizeQueryStats(queryStats) {
 }
 
 function getTrackedTopicIds(memory) {
-  const tracked = new Set([330154, 329131, 329465]);
+  const tracked = new Set([330154, 329131, 329465, 332530]);
   
   for (const deal of (memory.active_deal_pipeline || [])) {
     if (deal.source_url) {
       const m = deal.source_url.match(/\/(\d+)/);
+      if (m) tracked.add(parseInt(m[1], 10));
+    }
+  }
+
+  for (const skipped of (memory.skipped_leads || [])) {
+    for (const url of (skipped.urls || [])) {
+      const m = String(url).match(/community\.(?:n8n\.io|make\.com)\/t\/(?:[^/]+\/)?(\d+)/i);
       if (m) tracked.add(parseInt(m[1], 10));
     }
   }
@@ -315,12 +324,13 @@ function isTransientNetworkTimeoutError(err, depth = 0) {
 }
 
 /**
- * Shared fetch wrapper with bounded per-attempt timeout and 1 short retry on ETIMEDOUT / AggregateError.
+ * Shared fetch wrapper with bounded per-attempt timeout and 1 short retry on transient network errors or HTTP 5xx (default on for GitHub API).
  */
 async function fetchWithRetry(url, options = {}, retryOpts = {}) {
   const timeoutMs = retryOpts.timeoutMs ?? 10000;
   const maxRetries = retryOpts.maxRetries ?? 1;
   const retryDelayMs = retryOpts.retryDelayMs ?? 1200;
+  const retryOn5xx = retryOpts.retryOn5xx ?? String(url).includes('api.github.com');
   const label = retryOpts.label || url;
   const fetchImpl = retryOpts.fetchImpl || fetch;
 
@@ -331,7 +341,16 @@ async function fetchWithRetry(url, options = {}, retryOpts = {}) {
       reqOptions.signal = AbortSignal.timeout(timeoutMs);
     }
     try {
-      return await fetchImpl(url, reqOptions);
+      const res = await fetchImpl(url, reqOptions);
+      if (attempt < maxRetries && retryOn5xx && res && res.status >= 500 && res.status < 600) {
+        if (res.body && typeof res.body.cancel === 'function') {
+          await res.body.cancel().catch(() => {});
+        }
+        console.warn(`[NetworkRetry] ${label} returned HTTP ${res.status}; retrying once in ${retryDelayMs}ms...`);
+        await new Promise(r => setTimeout(r, retryDelayMs));
+        continue;
+      }
+      return res;
     } catch (err) {
       lastErr = err;
       if (attempt < maxRetries && isTransientNetworkTimeoutError(err)) {
@@ -534,7 +553,7 @@ async function updateLiveTelemetry(metrics, seenN8nTopics, seenLeadIds, querySta
       let existingLeadIds = [];
       const existing = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repo}/contents/telemetry.json`, {
         headers: ghHeaders
-      }, { timeoutMs: 15000, maxRetries: 1, label: 'GitHub telemetry GET' });
+      }, { timeoutMs: 15000, maxRetries: 1, retryDelayMs: 1200, retryOn5xx: true, label: 'GitHub telemetry GET' });
 
       if (existing.ok) {
         const data = await existing.json();
@@ -617,7 +636,7 @@ async function updateLiveTelemetry(metrics, seenN8nTopics, seenLeadIds, querySta
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(body)
-      }, { timeoutMs: 15000, maxRetries: 1, label: 'GitHub telemetry PUT' });
+      }, { timeoutMs: 15000, maxRetries: 1, retryDelayMs: 1200, retryOn5xx: true, label: 'GitHub telemetry PUT' });
 
       if (putRes.ok) {
         console.log(`[Telemetry] Live cloud telemetry synced to repository (attempt ${attempt}/${MAX_ATTEMPTS}).`);
@@ -629,8 +648,9 @@ async function updateLiveTelemetry(metrics, seenN8nTopics, seenLeadIds, querySta
       lastErrorDetails = errText;
 
       const isConflictRace = putRes.status === 409 || putRes.status === 422;
-      if (isConflictRace && attempt < MAX_ATTEMPTS) {
-        await sleepJittered(`GitHub PUT HTTP ${putRes.status} conflict (attempt ${attempt}/${MAX_ATTEMPTS})`);
+      const isServerTransient = putRes.status >= 500 && putRes.status < 600;
+      if ((isConflictRace || isServerTransient) && attempt < MAX_ATTEMPTS) {
+        await sleepJittered(`GitHub PUT HTTP ${putRes.status} ${isServerTransient ? 'transient 5xx' : 'conflict'} (attempt ${attempt}/${MAX_ATTEMPTS})`);
         continue;
       }
 
@@ -651,6 +671,10 @@ async function updateLiveTelemetry(metrics, seenN8nTopics, seenLeadIds, querySta
 }
 
 async function scanAlgoraBounties(headers, metrics, memory, seenLeadIds) {
+  if (!ENABLE_ALGORA_BOUNTIES) {
+    console.log('[CloudScout] Algora bounty scanning muted/disabled (low-ROI filter).');
+    return;
+  }
   console.log('[CloudScout] Scanning Algora escrow bounties...');
   const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   const q = 'is:issue is:open commenter:algora-pbc updated:>=' + sixtyDaysAgo + ' sort:updated-desc';
@@ -790,6 +814,10 @@ Output JSON:
 }
 
 async function scanOpireBounties(headers, metrics, memory, seenLeadIds) {
+  if (!ENABLE_OPIRE_BOUNTIES) {
+    console.log('[CloudScout] Opire bounty scanning muted/disabled (low-ROI filter).');
+    return;
+  }
   console.log('[CloudScout] Scanning Opire public reward API...');
   try {
     const res = await fetchWithRetry('https://api.opire.dev/rewards', {
@@ -983,16 +1011,51 @@ function normalizeCandidateFitScore(rawScore, text) {
 
 function isN8nDeveloperShowcase(text) {
   const s = String(text || '').toLowerCase();
-  const showcasePattern = /\b(why i built|sharing (?:a|an|my)|i built (?:a|an|this)|built with (?:n8n|make)|open[- ]source|tutorial|check out my (?:repo|workflow|tool|scenario)|available for (?:hire|work|projects|small)|offering (?:my|custom|automation|make|n8n) services|(?:make|n8n) (?:platinum|gold|silver) partner|promote yourself)\b|\[\s*for hire\s*\]/i.test(s);
+  if (/\[\s*(?:templates?|showcase|showcases|tutorials?)\s*\]/i.test(s)) {
+    return true;
+  }
+  const showcasePattern = /\b(why i built|sharing (?:a|an|my)|i built (?:a|an|this)|built with (?:n8n|make)|made with (?:n8n|make)|open[- ]source|tutorial|showcase|free (?:n8n|make) template|check out my (?:repo|workflow|tool|scenario)|available for (?:hire|work|projects|small)|offering (?:my|custom|automation|make|n8n) services|(?:make|n8n) (?:platinum|gold|silver) partner|promote yourself)\b|\[\s*for hire\s*\]/i.test(s);
   return showcasePattern && !hasExplicitHiringOrPayIntent(s);
+}
+
+function hasDiscourseTemplateOrShowcaseMarker(topic, extraTopic = null) {
+  const title = String(topic?.title || extraTopic?.title || '');
+  if (
+    /\[\s*(?:templates?|showcase|showcases|tutorials?|guides?|built[- ]with[- ](?:n8n|make)|made[- ]with[- ](?:n8n|make)|open[- ]?source|free[- ]?template)\s*\]/i.test(title) ||
+    /#(?:template|templates|showcase|tutorial|tutorials)\b/i.test(title)
+  ) {
+    return true;
+  }
+
+  const rawTags = [
+    ...(Array.isArray(topic?.tags) ? topic.tags : []),
+    ...(Array.isArray(extraTopic?.tags) ? extraTopic.tags : [])
+  ];
+  for (const tag of rawTags) {
+    const tagStr = (typeof tag === 'string' ? tag : (tag?.name || tag?.slug || '')).trim().toLowerCase();
+    if (!tagStr) continue;
+    if (/(?:^|[-_ ])(?:templates?|showcase|showcases|tutorials?|guides?|built[-_ ]with[-_ ](?:n8n|make)|made[-_ ]with[-_ ](?:n8n|make)|tips[-_ ]and[-_ ]tricks|show[-_ ]and[-_ ]tell|share[-_ ]workflow|workflow[-_ ]template|open[-_ ]source)(?:$|[-_ ])/i.test(tagStr)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function isCommercialDiscourseTopic(t, feedKind = 'jobs', cfg = DISCOURSE_PLATFORMS.n8n) {
   if (!t || !t.title) return false;
-  if (t.pinned === true || cfg.excludedTopicIds.has(t.id) || cfg.excludedCategoryIds.has(t.category_id)) {
+  if (
+    t.pinned === true ||
+    t.closed === true ||
+    t.archived === true ||
+    cfg.excludedTopicIds.has(t.id) ||
+    cfg.excludedCategoryIds.has(t.category_id)
+  ) {
     return false;
   }
   const lower = t.title.toLowerCase();
+  if (/\[(closed|filled|expired|hired)\]/i.test(t.title)) {
+    return false;
+  }
   if (
     lower.includes('guidelines') ||
     lower.includes('about the jobs category') ||
@@ -1014,7 +1077,7 @@ function isCommercialDiscourseTopic(t, feedKind = 'jobs', cfg = DISCOURSE_PLATFO
     return false;
   }
   if (hasEmbeddedRoleSignals(t.title)) return false;
-  if (isN8nDeveloperShowcase(t.title)) return false;
+  if (hasDiscourseTemplateOrShowcaseMarker(t) || isN8nDeveloperShowcase(t.title)) return false;
 
   const isJobsBoard = feedKind === 'jobs' || cfg.jobsCategoryIds.has(t.category_id);
   if (isJobsBoard) return true;
@@ -1164,8 +1227,12 @@ async function scanDiscourseCommunityJobs(cfg, metrics, seenTopicIds, memory, pl
       }
 
       if (!fullTopic) continue;
-      if (fullTopic.archived === true || cfg.excludedCategoryIds.has(fullTopic.category_id)) continue;
+      if (fullTopic.closed === true || fullTopic.archived === true || cfg.excludedCategoryIds.has(fullTopic.category_id)) continue;
       if (/\[(closed|filled|expired|hired)\]/i.test(fullTopic.title)) continue;
+      if (hasDiscourseTemplateOrShowcaseMarker(fullTopic, topic)) {
+        console.log(`[${cfg.label}] Skipping template/showcase/tutorial topic #${topic.id}: ${fullTopic.title || topic.title}`);
+        continue;
+      }
 
       const firstPost = fullTopic.post_stream?.posts?.[0];
       const rawHtml = firstPost?.cooked || '';
@@ -1770,6 +1837,12 @@ async function run() {
     const mockEmbeddedRoleScore = scoreOpportunityFit('AI Automation Engineer 3-6 months, intro video required, weekly calls with our team', { isJobsBoard: true, hasCommercialSignal: true });
     const mockAsyncRepairScore = scoreOpportunityFit('Need broken n8n HubSpot webhook repaired ($500 fixed-price, one-off async build)', { isJobsBoard: true, hasCommercialSignal: true });
     const mockDiscourseEmbedded = isCommercialDiscourseTopic({ id: 999007, title: 'Hiring AI Automation Engineer (3-6 months, intro video required)' }, 'jobs');
+    const mockDiscourseTemplate = isCommercialDiscourseTopic({ id: 999008, title: '[Template] Zapier to n8n webhook migration' }, 'latest');
+    const mockDiscourseShowcaseTag = isCommercialDiscourseTopic({ id: 999009, title: 'Make.com to n8n migration helper', tags: ['showcase'] }, 'latest');
+    const mockDiscourseTutorialTag = isCommercialDiscourseTopic({ id: 999010, title: 'Zapier to n8n migration guide', tags: ['tutorial'] }, 'latest');
+    const mockDiscourseClosed = isCommercialDiscourseTopic({ id: 999011, title: 'Need n8n webhook fixer ($600)', closed: true }, 'jobs');
+    const mockTrackedIds = getTrackedTopicIds(memory);
+    const mockSkipped332530Tracked = mockTrackedIds.has(332530);
     const mockHnEmbedded = isCommercialHnHit({ objectID: 'hn6', story_title: 'Ask HN: Who is hiring?', comment_text: 'Full-time n8n engineer to join our team, apply via boards.greenhouse.io/acme' });
     const mockRedditEmbedded = isQualifiedRedditPost({ id: 'r4', title: '[Hiring] Part-time Zapier engineer ($30/hr, weekly calls, Loom required)', selftext: 'Join our team for ongoing retainer role.' }, 'forhire');
     const oauthDryFallback = (!REDDIT_CLIENT_ID || !REDDIT_CLIENT_SECRET) ? (await getRedditOAuthToken() === null) : true;
@@ -1781,10 +1854,12 @@ async function run() {
       mockN8nShowcase1 || mockN8nShowcase2 || !mockN8nBodyShowcase || !mockN8nShowcaseHiringOverride ||
       !mockMakeHireHelp || mockMakeOfferHelp || !mockMakeToN8nMigration ||
       mockEmbeddedRoleScore > 40 || mockAsyncRepairScore < 75 ||
-      mockDiscourseEmbedded || mockHnEmbedded || mockRedditEmbedded || !oauthDryFallback
+      mockDiscourseEmbedded || mockDiscourseTemplate || mockDiscourseShowcaseTag || mockDiscourseTutorialTag || mockDiscourseClosed ||
+      !mockSkipped332530Tracked ||
+      mockHnEmbedded || mockRedditEmbedded || !oauthDryFallback
     ) {
       throw new Error(
-        `Scout pre-filter self-check failed: hiring=${mockHiring}, f4h=${mockFreelanceForHire}, rMake=${mockRedditMake}, forHire=${mockForHire}, micro=${mockMicro}, hnHiring=${mockHnWhoIsHiring}, hnWantHired=${mockHnWantHired}, hnShowCalc=${mockHnShowCalc}, hnShowComment=${mockHnShowComment}, hnShowHiring=${mockHnShowHiring}, n8nMig=${mockN8nMigration}, n8nBasic=${mockN8nBasic}, show1=${mockN8nShowcase1}, show2=${mockN8nShowcase2}, bodyShow=${mockN8nBodyShowcase}, showHire=${mockN8nShowcaseHiringOverride}, makeHire=${mockMakeHireHelp}, makeOffer=${mockMakeOfferHelp}, makeMig=${mockMakeToN8nMigration}, embScore=${mockEmbeddedRoleScore}, asyncScore=${mockAsyncRepairScore}, discEmb=${mockDiscourseEmbedded}, hnEmb=${mockHnEmbedded}, redEmb=${mockRedditEmbedded}, oauthDry=${oauthDryFallback}`
+        `Scout pre-filter self-check failed: hiring=${mockHiring}, f4h=${mockFreelanceForHire}, rMake=${mockRedditMake}, forHire=${mockForHire}, micro=${mockMicro}, hnHiring=${mockHnWhoIsHiring}, hnWantHired=${mockHnWantHired}, hnShowCalc=${mockHnShowCalc}, hnShowComment=${mockHnShowComment}, hnShowHiring=${mockHnShowHiring}, n8nMig=${mockN8nMigration}, n8nBasic=${mockN8nBasic}, show1=${mockN8nShowcase1}, show2=${mockN8nShowcase2}, bodyShow=${mockN8nBodyShowcase}, showHire=${mockN8nShowcaseHiringOverride}, makeHire=${mockMakeHireHelp}, makeOffer=${mockMakeOfferHelp}, makeMig=${mockMakeToN8nMigration}, embScore=${mockEmbeddedRoleScore}, asyncScore=${mockAsyncRepairScore}, discEmb=${mockDiscourseEmbedded}, discTmpl=${mockDiscourseTemplate}, discShow=${mockDiscourseShowcaseTag}, discTut=${mockDiscourseTutorialTag}, discClosed=${mockDiscourseClosed}, track332530=${mockSkipped332530Tracked}, hnEmb=${mockHnEmbedded}, redEmb=${mockRedditEmbedded}, oauthDry=${oauthDryFallback}`
       );
     }
 
@@ -1831,6 +1906,35 @@ async function run() {
     await runIsolatedSource('MockTimeoutSource', async () => { throw aggTimeoutErr; }, isolatedErrors);
     await runIsolatedSource('MockHealthySource', async () => { secondSourceRan = true; }, isolatedErrors);
 
+    let gh502Attempts = 0;
+    const gh502Res = await fetchWithRetry('https://api.github.com/repos/MRomih-Automations/revenue-scout-cron/contents/telemetry.json', {
+      method: 'PUT'
+    }, {
+      timeoutMs: 1000,
+      maxRetries: 1,
+      retryDelayMs: 5,
+      label: 'dry-run-gh-502',
+      fetchImpl: async () => {
+        gh502Attempts++;
+        if (gh502Attempts === 1) return { ok: false, status: 502 };
+        return { ok: true, status: 200 };
+      }
+    });
+    let gh404Attempts = 0;
+    const gh404Res = await fetchWithRetry('https://api.github.com/repos/MRomih-Automations/revenue-scout-cron/contents/telemetry.json', {}, {
+      timeoutMs: 1000,
+      maxRetries: 1,
+      retryDelayMs: 5,
+      label: 'dry-run-gh-404',
+      fetchImpl: async () => {
+        gh404Attempts++;
+        return { ok: false, status: 404 };
+      }
+    });
+    const bountyMetrics = { issues_scanned: 0, bounties_found: 0 };
+    await scanAlgoraBounties({}, bountyMetrics, memory, seenLeadIds);
+    await scanOpireBounties({}, bountyMetrics, memory, seenLeadIds);
+
     if (
       !dnsOrderIpv4First ||
       !isTransientNetworkTimeoutError(aggTimeoutErr) ||
@@ -1838,10 +1942,13 @@ async function run() {
       isTransientNetworkTimeoutError(nonTimeoutErr) ||
       retryAttempts !== 2 || !retryRes.ok ||
       nonTimeoutAttempts !== 1 || !nonTimeoutCaught ||
+      gh502Attempts !== 2 || !gh502Res.ok ||
+      gh404Attempts !== 1 || gh404Res.status !== 404 ||
+      ENABLE_ALGORA_BOUNTIES || ENABLE_OPIRE_BOUNTIES || bountyMetrics.issues_scanned !== 0 ||
       isolatedErrors.length !== 1 || !secondSourceRan
     ) {
       throw new Error(
-        `Network hardening self-check failed: dnsOrder=${dnsOrderIpv4First}, retryAttempts=${retryAttempts}, nonTimeoutAttempts=${nonTimeoutAttempts}, isolatedErrors=${isolatedErrors.length}, secondSourceRan=${secondSourceRan}`
+        `Network/bounty hardening self-check failed: dnsOrder=${dnsOrderIpv4First}, retryAttempts=${retryAttempts}, nonTimeoutAttempts=${nonTimeoutAttempts}, gh502Attempts=${gh502Attempts}, gh404Attempts=${gh404Attempts}, bountyScanned=${bountyMetrics.issues_scanned}, isolatedErrors=${isolatedErrors.length}, secondSourceRan=${secondSourceRan}`
       );
     }
 
@@ -1894,11 +2001,19 @@ async function run() {
   const seenHnIds = new Set();
   const sourceErrors = [];
 
-  // 1. Scan Algora escrow bounties
-  await runIsolatedSource('Algora', () => scanAlgoraBounties(headers, metrics, memory, seenLeadIds), sourceErrors);
+  // 1. Scan Algora escrow bounties (muted unless explicitly enabled)
+  if (ENABLE_ALGORA_BOUNTIES) {
+    await runIsolatedSource('Algora', () => scanAlgoraBounties(headers, metrics, memory, seenLeadIds), sourceErrors);
+  } else {
+    console.log('[CloudScout] Skipping Algora bounty scan (muted/disabled).');
+  }
 
-  // 2. Scan Opire public rewards API
-  await runIsolatedSource('Opire', () => scanOpireBounties(headers, metrics, memory, seenLeadIds), sourceErrors);
+  // 2. Scan Opire public rewards API (muted unless explicitly enabled)
+  if (ENABLE_OPIRE_BOUNTIES) {
+    await runIsolatedSource('Opire', () => scanOpireBounties(headers, metrics, memory, seenLeadIds), sourceErrors);
+  } else {
+    console.log('[CloudScout] Skipping Opire bounty scan (muted/disabled).');
+  }
 
   // 3. Scan n8n Community (/c/jobs/18.json, /13.json, /latest.json migration/broken-webhook triggers)
   await runIsolatedSource('n8n Community', () => scanN8nCommunityJobs(metrics, seenN8nTopics, memory, playbook, seenLeadIds, queryStats), sourceErrors);
