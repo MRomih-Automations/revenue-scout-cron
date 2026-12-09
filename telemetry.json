@@ -69,50 +69,50 @@
     333892
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-09T11:24:16.986Z",
-  "heartbeat_unix": 1796815456986,
+  "last_run_timestamp": "2026-12-09T12:02:32.723Z",
+  "heartbeat_unix": 1796817752723,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
-  "issues_scanned": 179,
+  "issues_scanned": 178,
   "qualified_bounties_found": 0,
   "last_bounty_title": "drizzle-team/drizzle-orm #376 ($50 Algora)",
-  "hn_scanned_hits": 47,
+  "hn_scanned_hits": 46,
   "reddit_scanned_posts": 0,
   "query_stats": {
     "\"n8n\" OR \"Make\" automation agency partner": {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 14,
       "qualified_leads": 4,
-      "zero_hit_runs": 253,
-      "last_run_at": "2026-12-09T11:24:16.986Z"
+      "zero_hit_runs": 254,
+      "last_run_at": "2026-12-09T12:02:32.723Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 7,
       "qualified_leads": 2,
-      "zero_hit_runs": 304,
-      "last_run_at": "2026-12-09T11:24:16.986Z"
+      "zero_hit_runs": 305,
+      "last_run_at": "2026-12-09T12:02:32.723Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 11,
       "qualified_leads": 5,
-      "zero_hit_runs": 252,
-      "last_run_at": "2026-12-09T11:24:16.986Z"
+      "zero_hit_runs": 253,
+      "last_run_at": "2026-12-09T12:02:32.723Z"
     },
     "\"n8n\" fix webhook error timeout": {
       "query": "\"n8n\" fix webhook error timeout",
       "hits": 7,
       "qualified_leads": 2,
-      "zero_hit_runs": 83,
-      "last_run_at": "2026-12-09T11:24:16.986Z"
+      "zero_hit_runs": 84,
+      "last_run_at": "2026-12-09T12:02:32.723Z"
     },
     "make.com to n8n migration error handler": {
       "query": "make.com to n8n migration error handler",
       "hits": 5,
       "qualified_leads": 1,
-      "zero_hit_runs": 84,
-      "last_run_at": "2026-12-09T11:24:16.986Z"
+      "zero_hit_runs": 85,
+      "last_run_at": "2026-12-09T12:02:32.723Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-09T10:34:44.179Z",
