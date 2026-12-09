@@ -115,11 +115,11 @@
       "last_run_at": "2026-12-09T10:20:48.741Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-08T09:58:18.228Z",
+  "last_ceo_brain_timestamp": "2026-12-09T10:34:44.179Z",
   "human_escalation_active": false,
   "last_push_title": "Autonomous Standby",
-  "n8n_topics_scanned": 8,
-  "opire_rewards_scanned": 5,
+  "n8n_topics_scanned": 0,
+  "opire_rewards_scanned": 0,
   "hn_signals_scanned": 8,
   "templates_in_lead_magnet": 5,
   "active_governance_schedules": 6,
@@ -142,11 +142,11 @@
     "bottleneck_prescription": "Only 4 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
   },
   "study_sources_scanned": {
-    "hn": 8,
+    "hn": 9,
     "github_repos": 0,
-    "n8n_latest": 11
+    "n8n_latest": 10
   },
-  "last_evolution_summary": "All 5 existing Scout queries are highly active and yielding qualified leads, requiring zero query substitutions while further tightening pitch angles around stateful database locking and queue-mode reliability.",
+  "last_evolution_summary": "Kept existing high-yield Scout queries targeting production webhooks, n8n queue modes, and Make migrations while integrating new AI agent infrastructure guardrails into pitch rules.",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
     "proposals_sent": 4,
