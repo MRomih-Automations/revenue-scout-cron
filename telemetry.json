@@ -122,7 +122,7 @@
       "last_run_at": "2026-12-10T10:04:16.736Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-09T10:34:44.179Z",
+  "last_ceo_brain_timestamp": "2026-12-10T10:38:26.623Z",
   "human_escalation_active": false,
   "last_push_title": "Autonomous Standby",
   "n8n_topics_scanned": 0,
@@ -149,11 +149,11 @@
     "bottleneck_prescription": "Only 4 outbound proposal(s) logged vs. $3,000/mo target ($3000 gap); maximize 48h Fiverr/Contra/LinkedIn sweeps and Scout alerts."
   },
   "study_sources_scanned": {
-    "hn": 9,
+    "hn": 7,
     "github_repos": 0,
     "n8n_latest": 10
   },
-  "last_evolution_summary": "Kept existing high-yield Scout queries targeting production webhooks, n8n queue modes, and Make migrations while integrating new AI agent infrastructure guardrails into pitch rules.",
+  "last_evolution_summary": "All active Scout search queries performing within target threshold (0 pruned).",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
     "proposals_sent": 4,

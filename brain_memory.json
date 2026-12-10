@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1.0",
-  "last_updated": "2026-12-10T09:10:11Z",
+  "last_updated": "2026-12-10T10:38:26.622Z",
   "agency": {
     "name": "MRomih Automations",
     "founder": "Mohamed Romih",
@@ -135,7 +135,7 @@
     "brain_hours": 24,
     "scout_stall_threshold_hours": 3,
     "overall_status": "HEALTHY",
-    "last_verified_healthy_at": "2026-12-09T10:34:28.640Z",
+    "last_verified_healthy_at": "2026-12-10T10:37:58.234Z",
     "components": {
       "gmail_spectator": {
         "interval_minutes": 5,
@@ -145,12 +145,12 @@
       "cloud_scout": {
         "interval_minutes": 30,
         "status": "HEALTHY",
-        "last_verified": "2026-12-09T10:20:48.741Z"
+        "last_verified": "2026-12-10T10:04:16.737Z"
       },
       "ceo_brain": {
         "interval_hours": 24,
         "status": "HEALTHY",
-        "last_verified": "2026-12-09T10:34:28.640Z"
+        "last_verified": "2026-12-10T10:37:58.234Z"
       }
     }
   },
@@ -241,10 +241,30 @@
         "total_orders": 0,
         "cancellations_pct": 0,
         "gigs": {
-          "n8n_ai_triage": { "impressions": 15, "clicks": 0, "orders": 0, "cancellations_pct": 0 },
-          "web_scraping": { "impressions": 21, "clicks": 0, "orders": 0, "cancellations_pct": 0 },
-          "n8n_debug": { "impressions": 11, "clicks": 2, "orders": 0, "cancellations_pct": 0 },
-          "mcp_server": { "impressions": 9, "clicks": 0, "orders": 0, "cancellations_pct": 0 }
+          "n8n_ai_triage": {
+            "impressions": 15,
+            "clicks": 0,
+            "orders": 0,
+            "cancellations_pct": 0
+          },
+          "web_scraping": {
+            "impressions": 21,
+            "clicks": 0,
+            "orders": 0,
+            "cancellations_pct": 0
+          },
+          "n8n_debug": {
+            "impressions": 11,
+            "clicks": 2,
+            "orders": 0,
+            "cancellations_pct": 0
+          },
+          "mcp_server": {
+            "impressions": 9,
+            "clicks": 0,
+            "orders": 0,
+            "cancellations_pct": 0
+          }
         },
         "unread_header_badges": 0,
         "note": "LAST 7 DAYS (days_for_stats=7) and /inbox blocked by PerimeterX Press & Hold in automated Chrome; proceeding with verified 30-day metrics."
@@ -282,7 +302,7 @@
     "github_lead_magnet_expansion": {
       "name": "GitHub Open-Source Lead Magnet Expansion",
       "interval_days": 7,
-      "last_checked": "2026-12-02T05:37:00Z",
+      "last_checked": "2026-12-10T10:38:24.576Z",
       "description": "Build and commit a new sanitized n8n workflow template to MRomih-Automations/n8n-ai-lead-triage-kit based on real market demand."
     },
     "knowledge_distillation": {
@@ -441,6 +461,14 @@
       "path": "templates/postgres-stateful-booking-slot-locking/workflow.json",
       "added_at": "2026-12-02T05:37:00Z",
       "summary": "Postgres tstzrange + btree_gist exclusion constraints (cancelled slots excluded), conflict-safe 23P01 chat state recovery, idempotent HubSpot upsert, and dead-letter alerts"
+    },
+    {
+      "name": "Stripe & Gumroad Webhook Deduplication & HMAC Verification Kit",
+      "slug": "stripe-gumroad-webhook-deduplication-hmac-kit",
+      "category": "Webhook Security & Deduplication",
+      "added_at": "2026-12-10T10:38:24.575Z",
+      "qa_score": 9,
+      "summary": "Timing-safe SHA-256 HMAC verification gate with transactional idempotency key checking to eliminate duplicate database writes and silent payment sync failures."
     }
   ],
   "market_research_notes": [
@@ -610,6 +638,21 @@
       "recurring_problems": "AI agents hitting workflow execution log bottlenecks, lacking secure human-in-the-loop fallback pathways after denial, and requiring specialized communication channels like autonomous email infrastructure.",
       "tech_stacks": "n8n, LangChain/LangGraph, MCP, TypeScript, Python, Telegram, Google Sheets",
       "pricing_benchmarks": "$250 Agent Guardrail Audit / $1,000-$3,000 Custom AI Workflow & Infra Setup"
+    },
+    {
+      "timestamp": "2026-12-10T10:38:02.131Z",
+      "source": "external_market_study",
+      "topic": "AI Agent MCP Security, Webhook Deduplication, and Workflow State Persistence",
+      "recurring_problems": "Production webhook retries causing duplicate records (Stripe/Telegram) alongside security risks from unvalidated Model Context Protocol (MCP) tool exposure and state persistence bugs.",
+      "tech_stacks": "n8n, PostgreSQL, MySQL, Model Context Protocol (MCP), Stripe, Telegram, Python, TypeScript",
+      "pricing_benchmarks": "$500-$1,500+ per workflow integration audit & reliability overhaul"
+    },
+    {
+      "timestamp": "2026-12-10T10:38:24.575Z",
+      "topic": "Production Webhook Deduplication and AI Agent Security Guardrails",
+      "recurring_problems": "Webhook retries causing duplicate database entries alongside unvalidated Model Context Protocol (MCP) tool exposure and state persistence errors.",
+      "tech_stacks": "n8n, PostgreSQL, Redis, Stripe Webhooks, Telegram, Python, TypeScript",
+      "pricing_benchmarks": "$500-$1,500+ per workflow integration audit and reliability overhaul"
     }
   ],
   "roi_calculations": [
@@ -711,6 +754,15 @@
       "build_effort_hours": 3,
       "decision": "STANDBY",
       "rationale": "High commercial demand based on client inquiries; optimal next template addition."
+    },
+    {
+      "timestamp": "2026-12-10T10:38:24.576Z",
+      "opportunity": "Stripe & Gumroad Webhook Deduplication & HMAC Verification Kit",
+      "demand_score": 95,
+      "estimated_value_usd": 1200,
+      "build_effort_hours": 3,
+      "decision": "BUILD_TEMPLATE",
+      "rationale": "High commercial frequency of silent data drops and duplicate webhook charges makes an idempotent HMAC verification blueprint an exceptional lead magnet and direct sales converter."
     }
   ],
   "error_postmortems": [
@@ -847,6 +899,12 @@
       "synthesis": "Demand steady across 0 live n8n hiring topics and 8 HN automation signals. Funnel stands at 4 proposals sent / 1 replies / $0 revenue.",
       "action_required": false,
       "reason": "Zero human intervention required. All platform governance timers and background sentinels operating within window."
+    },
+    {
+      "timestamp": "2026-12-10T10:38:24.576Z",
+      "synthesis": "Live market analysis confirms high demand for secure webhook deduplication, AI agent execution guardrails, and stateful database locking. With GitHub ",
+      "action_required": false,
+      "reason": "All governance schedules are healthy, no active deal follow-ups are due, and the new template expansion has been fully synthesized for deployment. Zero human intervention required."
     }
   ],
   "learned_rules": [
@@ -868,7 +926,8 @@
     "When community prospects articulate complex database-level concurrency and state-continuity requirements (such as Postgres exclusion constraints for booking bots), leading immediately with production-grade architectural solutions converts technical buyers faster than generic pitching.",
     "In high-value automation contracts, leading with database-level state management and atomicity guarantees converts technical founders much faster than surface-level trigger-and-action pitches. Signed: Mohamed Romih | MRomih Automations.",
     "Pairing stateful database-level locking blueprints directly with community forum inquiries targeting booking race conditions dramatically increases reply conversion speed and establishes immediate technical authority.",
-    "When responding to complex architectural requests involving state continuity and concurrency, leading with a concrete database exclusion blueprint and a clear fixed-scope offer shortens sales cycles significantly."
+    "When responding to complex architectural requests involving state continuity and concurrency, leading with a concrete database exclusion blueprint and a clear fixed-scope offer shortens sales cycles significantly.",
+    "Embedding cryptographic signature validation and transactional idempotency checks directly into workflow templates eliminates silent client data drops and builds immediate enterprise trust."
   ],
   "requested_upgrades": [
     {

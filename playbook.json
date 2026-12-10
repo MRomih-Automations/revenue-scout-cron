@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1.0",
-  "last_updated": "2026-12-09T10:34:42.259Z",
+  "last_updated": "2026-12-10T10:38:26.621Z",
   "owner": "Mohamed Romih | MRomih Automations",
   "dynamic_search_queries": [
     {
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "target_source": "all",
       "vertical_hint": "b2b_gtm_and_lead_triage",
-      "hits": 14,
+      "hits": 15,
       "qualified_leads": 4,
-      "zero_hit_runs": 252
+      "zero_hit_runs": 270
     },
     {
       "query": "zapier OR make migration n8n",
@@ -17,31 +17,31 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 7,
       "qualified_leads": 2,
-      "zero_hit_runs": 303
+      "zero_hit_runs": 327
     },
     {
       "query": "n8n self-hosted queue mode webhook",
       "target_source": "all",
       "vertical_hint": "ecommerce_and_creators",
-      "hits": 11,
-      "qualified_leads": 5,
-      "zero_hit_runs": 251
+      "hits": 13,
+      "qualified_leads": 6,
+      "zero_hit_runs": 269
     },
     {
       "query": "\"n8n\" fix webhook error timeout",
       "target_source": "all",
       "vertical_hint": "ecommerce_and_creators",
-      "hits": 7,
-      "qualified_leads": 2,
-      "zero_hit_runs": 82
+      "hits": 9,
+      "qualified_leads": 3,
+      "zero_hit_runs": 100
     },
     {
       "query": "make.com to n8n migration error handler",
       "target_source": "all",
       "vertical_hint": "b2b_gtm_and_lead_triage",
-      "hits": 5,
-      "qualified_leads": 1,
-      "zero_hit_runs": 83
+      "hits": 6,
+      "qualified_leads": 2,
+      "zero_hit_runs": 102
     }
   ],
   "winning_pitch_rules": [
