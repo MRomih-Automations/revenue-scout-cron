@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1.0",
-  "last_updated": "2026-12-09T10:34:44.179Z",
+  "last_updated": "2026-12-10T09:10:11Z",
   "agency": {
     "name": "MRomih Automations",
     "founder": "Mohamed Romih",
@@ -111,6 +111,22 @@
         "https://www.linkedin.com/posts/harish-hona_n8n-crm-marketingops-share-7535188323926020096-htbL/"
       ],
       "status": "PUBLISHED"
+    },
+    {
+      "id": "li_retry_on_fail_dead_letter_20261210",
+      "created_at": "2026-12-10T09:05:48Z",
+      "source": "dec10_authority_post",
+      "title": "Why Turning On Retry on Fail Is Not Real Error Handling (429/5xx vs 400/401/403 + Postgres dead_letter_events)",
+      "post_url": "https://www.linkedin.com/feed/update/urn:li:share:7536713355995021312/",
+      "first_comment_links": [
+        "https://github.com/MRomih-Automations/n8n-ai-lead-triage-kit"
+      ],
+      "engaged_threads": [
+        "https://www.linkedin.com/feed/update/urn:li:activity:7535751906326147072/",
+        "https://www.linkedin.com/feed/update/urn:li:share:7536283128823263232/",
+        "https://www.linkedin.com/feed/update/urn:li:share:7536321720333451264/"
+      ],
+      "status": "PUBLISHED"
     }
   ],
   "system_health_baselines": {
@@ -216,7 +232,23 @@
     "fiverr_analytics_audit": {
       "name": "Fiverr Analytics & Impressions Audit",
       "interval_days": 7,
-      "last_checked": "2026-12-03T11:14:28.492Z",
+      "last_checked": "2026-12-10T09:10:11Z",
+      "next_due_at": "2026-12-17T09:10:11Z",
+      "last_30d_snapshot": {
+        "window": "LAST 30 DAYS",
+        "total_impressions": 56,
+        "total_clicks": 2,
+        "total_orders": 0,
+        "cancellations_pct": 0,
+        "gigs": {
+          "n8n_ai_triage": { "impressions": 15, "clicks": 0, "orders": 0, "cancellations_pct": 0 },
+          "web_scraping": { "impressions": 21, "clicks": 0, "orders": 0, "cancellations_pct": 0 },
+          "n8n_debug": { "impressions": 11, "clicks": 2, "orders": 0, "cancellations_pct": 0 },
+          "mcp_server": { "impressions": 9, "clicks": 0, "orders": 0, "cancellations_pct": 0 }
+        },
+        "unread_header_badges": 0,
+        "note": "LAST 7 DAYS (days_for_stats=7) and /inbox blocked by PerimeterX Press & Hold in automated Chrome; proceeding with verified 30-day metrics."
+      },
       "description": "Read-only impressions, clicks, and conversion rate check without editing gig titles, tags, or search metadata."
     },
     "fiverr_briefs_and_gigs_sweep": {
@@ -243,8 +275,8 @@
     "linkedin_outreach": {
       "name": "LinkedIn Content & Founder Outreach",
       "interval_days": 2,
-      "last_checked": "2026-12-08T10:25:55Z",
-      "next_due_at": "2026-12-10T10:25:55Z",
+      "last_checked": "2026-12-10T09:05:48Z",
+      "next_due_at": "2026-12-12T09:05:48Z",
       "description": "Every 48h publish staged demo post or send targeted founder connections in automation/AI spaces."
     },
     "github_lead_magnet_expansion": {
