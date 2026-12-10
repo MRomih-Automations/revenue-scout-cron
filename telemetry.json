@@ -77,8 +77,8 @@
     334933
   ],
   "status": "HEALTHY",
-  "last_run_timestamp": "2026-12-10T22:49:17.069Z",
-  "heartbeat_unix": 1796942957069,
+  "last_run_timestamp": "2026-12-10T23:05:46.313Z",
+  "heartbeat_unix": 1796943946313,
   "cron_interval": "Every 30 minutes",
   "provider": "GitHub Actions Enterprise Cloud",
   "issues_scanned": 180,
@@ -91,36 +91,36 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "hits": 16,
       "qualified_leads": 5,
-      "zero_hit_runs": 278,
-      "last_run_at": "2026-12-10T22:49:17.069Z"
+      "zero_hit_runs": 279,
+      "last_run_at": "2026-12-10T23:05:46.313Z"
     },
     "zapier OR make migration n8n": {
       "query": "zapier OR make migration n8n",
       "hits": 7,
       "qualified_leads": 2,
-      "zero_hit_runs": 339,
-      "last_run_at": "2026-12-10T22:49:17.069Z"
+      "zero_hit_runs": 340,
+      "last_run_at": "2026-12-10T23:05:46.313Z"
     },
     "n8n self-hosted queue mode webhook": {
       "query": "n8n self-hosted queue mode webhook",
       "hits": 13,
       "qualified_leads": 6,
-      "zero_hit_runs": 281,
-      "last_run_at": "2026-12-10T22:49:17.069Z"
+      "zero_hit_runs": 282,
+      "last_run_at": "2026-12-10T23:05:46.313Z"
     },
     "\"n8n\" fix webhook error timeout": {
       "query": "\"n8n\" fix webhook error timeout",
       "hits": 9,
       "qualified_leads": 3,
-      "zero_hit_runs": 112,
-      "last_run_at": "2026-12-10T22:49:17.069Z"
+      "zero_hit_runs": 113,
+      "last_run_at": "2026-12-10T23:05:46.313Z"
     },
     "make.com to n8n migration error handler": {
       "query": "make.com to n8n migration error handler",
       "hits": 6,
       "qualified_leads": 2,
-      "zero_hit_runs": 114,
-      "last_run_at": "2026-12-10T22:49:17.069Z"
+      "zero_hit_runs": 115,
+      "last_run_at": "2026-12-10T23:05:46.313Z"
     }
   },
   "last_ceo_brain_timestamp": "2026-12-10T10:38:26.623Z",
