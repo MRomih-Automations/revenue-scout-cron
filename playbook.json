@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "last_updated": "2026-12-10T10:38:26.621Z",
+  "last_updated": "2026-12-11T10:32:13.592Z",
   "owner": "Mohamed Romih | MRomih Automations",
   "dynamic_search_queries": [
     {
@@ -318,6 +318,5 @@
   "distilled_company_rules": [
     "Consolidate recurring market friction (HMAC webhooks, Zapier bill-shock, idempotency) into reusable client blueprints rather than one-off custom scripts.",
     "Prioritize database-level concurrency controls and idempotency keys (such as PostgreSQL exclusion constraints and transaction deduplication) across all stateful booking, CRM sync, and webhook pipelines to eliminate race conditions and double-processing."
-  ],
-  "_rawPresent": true
+  ]
 }
