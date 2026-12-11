@@ -7,9 +7,9 @@
       "query": "\"n8n\" OR \"Make\" automation agency partner",
       "target_source": "all",
       "vertical_hint": "b2b_gtm_and_lead_triage",
-      "hits": 15,
-      "qualified_leads": 4,
-      "zero_hit_runs": 270
+      "hits": 16,
+      "qualified_leads": 5,
+      "zero_hit_runs": 290
     },
     {
       "query": "zapier OR make migration n8n",
@@ -17,7 +17,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 7,
       "qualified_leads": 2,
-      "zero_hit_runs": 327
+      "zero_hit_runs": 351
     },
     {
       "query": "n8n self-hosted queue mode webhook",
@@ -25,7 +25,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 13,
       "qualified_leads": 6,
-      "zero_hit_runs": 269
+      "zero_hit_runs": 293
     },
     {
       "query": "\"n8n\" fix webhook error timeout",
@@ -33,7 +33,7 @@
       "vertical_hint": "ecommerce_and_creators",
       "hits": 9,
       "qualified_leads": 3,
-      "zero_hit_runs": 100
+      "zero_hit_runs": 124
     },
     {
       "query": "make.com to n8n migration error handler",
@@ -41,7 +41,7 @@
       "vertical_hint": "b2b_gtm_and_lead_triage",
       "hits": 6,
       "qualified_leads": 2,
-      "zero_hit_runs": 102
+      "zero_hit_runs": 126
     }
   ],
   "winning_pitch_rules": [
@@ -297,6 +297,22 @@
       "recommended_offer_tier": "diagnostic_audit",
       "qa_score": 10,
       "distilled_at": "2026-12-03T11:14:43.218Z"
+    },
+    {
+      "pattern_title": "High-Volume Lead Enrichment Rate Limit Bottlenecks",
+      "vertical": "b2b_gtm_and_lead_triage",
+      "pain_point": "Outbound sales teams hitting strict API rate limits during bulk lead enrichment, causing partial dataset drops and unindexed raw payloads.",
+      "trending_tools": [
+        "n8n",
+        "Redis",
+        "Python (FastAPI)",
+        "Apollo API",
+        "HubSpot"
+      ],
+      "winning_hook": "I'll implement an asynchronous Redis-backed queue with exponential backoff and rate-limit aware batching so your lead enrichment pipeline never drops a record. Signed: Mohamed Romih | MRomih Automations.",
+      "recommended_offer_tier": "production_pipeline",
+      "qa_score": 10,
+      "distilled_at": "2026-12-11T10:32:13.592Z"
     }
   ],
   "distilled_company_rules": [
