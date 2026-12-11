@@ -300,6 +300,8 @@
     }
   ],
   "distilled_company_rules": [
-    "Consolidate recurring market friction (HMAC webhooks, Zapier bill-shock, idempotency) into reusable client blueprints rather than one-off custom scripts."
-  ]
+    "Consolidate recurring market friction (HMAC webhooks, Zapier bill-shock, idempotency) into reusable client blueprints rather than one-off custom scripts.",
+    "Prioritize database-level concurrency controls and idempotency keys (such as PostgreSQL exclusion constraints and transaction deduplication) across all stateful booking, CRM sync, and webhook pipelines to eliminate race conditions and double-processing."
+  ],
+  "_rawPresent": true
 }
