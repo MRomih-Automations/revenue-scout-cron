@@ -123,9 +123,9 @@
       "last_run_at": "2026-12-12T09:51:56.669Z"
     }
   },
-  "last_ceo_brain_timestamp": "2026-12-11T10:32:15.685Z",
+  "last_ceo_brain_timestamp": "2026-12-12T10:07:29.722Z",
   "human_escalation_active": true,
-  "last_push_title": "Weekly Knowledge Distillation governance timer is due, and upcoming deal follow-ups for Olga de Vill",
+  "last_push_title": "LinkedIn Content & Founder Outreach governance timer is due, and follow-ups for Sachin Singh, Maxxed",
   "n8n_topics_scanned": 0,
   "opire_rewards_scanned": 0,
   "hn_signals_scanned": 8,
@@ -136,21 +136,33 @@
   "active_experiment_status": "RUNNING",
   "open_deal_momentum": [
     {
-      "id": "sachin_singh_linkedin_7536338077271707648",
-      "company": "Sachin Singh (Business Funnels & IT Systems)",
+      "id": "yana1_whatsapp_ai_agent_334331",
+      "company": "Real-Estate Agency Client (@Yana1)",
       "heat_score": 74,
       "urgency": "HOT"
     },
     {
-      "id": "olga_devilliers_its_personal_7536702086730854400",
-      "company": "It's Personal (Olga de Villiers)",
+      "id": "aguar_lavanderia_whatsapp_coexistence_121726",
+      "company": "Aguar Lavanderia",
       "heat_score": 74,
+      "urgency": "HOT"
+    },
+    {
+      "id": "sachin_singh_linkedin_7536338077271707648",
+      "company": "Sachin Singh (Business Funnels & IT Systems)",
+      "heat_score": 68,
       "urgency": "HOT"
     },
     {
       "id": "david_goldman_maxxed_agents_334379",
       "company": "Maxxed Agents",
-      "heat_score": 74,
+      "heat_score": 68,
+      "urgency": "HOT"
+    },
+    {
+      "id": "on_top_staffing_inc_gmail_20261210",
+      "company": "On Top Staffing Inc",
+      "heat_score": 68,
       "urgency": "HOT"
     }
   ],
@@ -158,15 +170,15 @@
     "target_monthly_usd": 3000,
     "total_revenue_usd": 0,
     "revenue_gap_usd": 3000,
-    "proposals_sent": 7,
+    "proposals_sent": 10,
     "replies_received": 1,
     "calls_booked": 0,
     "deals_won": 0,
-    "reply_rate_pct": 14.3,
+    "reply_rate_pct": 10,
     "call_rate_pct": 0,
     "win_rate_pct": 0,
     "primary_bottleneck": "proposal hook",
-    "bottleneck_prescription": "Reply rate is 14.3% across 7 proposals; tighten first-2-line failure diagnosis + $150 Credited Diagnostic Audit hook."
+    "bottleneck_prescription": "Reply rate is 10% across 10 proposals; tighten first-2-line failure diagnosis + $150 Credited Diagnostic Audit hook."
   },
   "study_sources_scanned": {
     "hn": 9,
@@ -176,7 +188,7 @@
   "last_evolution_summary": "All active Scout search queries performing within target threshold (0 pruned).",
   "requested_upgrades_total": 1,
   "conversion_funnel": {
-    "proposals_sent": 7,
+    "proposals_sent": 10,
     "replies_received": 1,
     "calls_booked": 0,
     "deals_won": 0,
